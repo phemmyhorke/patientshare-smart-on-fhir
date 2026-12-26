@@ -2,14 +2,14 @@
 
 ## Source and public deployment
 
-Application checkpoint: **PatientShare v0.1.1**, published commit [`f25c9a7270c4c7e5b1be771f6109a3444a90139f`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/f25c9a7270c4c7e5b1be771f6109a3444a90139f). The application files retain baseline `9e9b2ad111771f14e8a52639f89d820f90dc9a4b`; the public snapshot adds the approved Apache-2.0 license, notices, documentation and manual Pages workflow.
+Application checkpoint: **PatientShare v0.1.1**, tested deployed commit [`918e49c98c8b712e6af5b657d17a127dce9ecf41`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/918e49c98c8b712e6af5b657d17a127dce9ecf41). The application files retain baseline `9e9b2ad111771f14e8a52639f89d820f90dc9a4b`; the public snapshot adds the approved Apache-2.0 license, notices, documentation and manual Pages workflow.
 
 | Check | Verified result |
 |---|---|
 | Public source | New, separate `phemmyhorke/patientshare-smart-on-fhir` repository; existing research repositories were not modified. |
-| Source integrity | All 34 remote snapshot files matched the approved package by Git blob SHA, without extra or missing files. Fresh history contained the public initial license commit and the reviewed snapshot. |
+| Source integrity | All 34 remote snapshot files matched the approved package by Git blob SHA, without extra or missing files. Only fresh public history was used; private repository history was not imported. |
 | Anonymous source access | The immutable-commit README returned HTTP 200 without authentication/cookies and matched the local approved bytes. |
-| Build and deployment | [Workflow 52018152625](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52018152625) completed successfully: clean installation with lifecycle scripts disabled, 20 tests, static build, artifact upload and Pages deployment. [Build job 160835993117](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52018152625/job/160835993117) recorded 20 passed, 0 failed.  |
+| Build and deployment | [Workflow 52019278232](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52019278232) completed successfully: clean installation with lifecycle scripts disabled, 20 tests, static build, artifact upload and Pages deployment. [Build job 160839578483](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52019278232/job/160839578483) recorded 20 passed, 0 failed.  |
 | Public entry | `https://phemmyhorke.github.io/patientshare-smart-on-fhir/` and explicit `index.html` both returned HTTP 200 anonymously. |
 | Asset integrity | At 22:30:19 UTC on December 26, 2026, 21 anonymous requests covering both entry points and all app assets, including the SDK, four fonts and notices/licenses, matched the approved package byte-for-byte. These checks requested no sandbox or authorization endpoints. |
 
@@ -26,11 +26,26 @@ The following observations came from the actual public app entry in Chrome on **
 | Configuration | Connection showed patient standalone/public client, authorization code with S256 PKCE, client ID `patientshare`, the exact final callback and expected issuer. |
 | Permissions | Six requested scopes matched six granted scopes: patient context plus Patient, MedicationRequest, AllergyIntolerance, Condition and Observation read access. |
 | Patient | Synthetic patient **Aarav HTMA-Demo** appeared with retrieved demographics; Connection showed **Patient: Retrieved**. |
-| Clinical categories | MedicationRequest, AllergyIntolerance, Condition and Observation each showed **No records returned**. This is an observed empty-search result, not a claim that clinical history is absent. Nonempty live clinical rendering remains unverified at this checkpoint. |
+| Clinical categories | MedicationRequest, AllergyIntolerance, Condition and Observation each showed **No records returned**. This is an observed empty-search result, not a claim that clinical history is absent. This first checkpoint contained no returned clinical records. |
 | Public layout | Desktop and 390×844 mobile views were inspected with no observed horizontal overflow. |
 | Keyboard focus | Refresh records received the visible 3px solid keyboard-focus outline. |
 
 No token values, authorization codes, raw token responses or session-storage contents were inspected or copied. This checkpoint verifies the observed app flow and its truthful result states; it is not a production identity, access-enforcement or clinical-conformance assessment.
+
+## Second live checkpoint: populated synthetic patient
+
+A separate isolated cloud-browser test used the normal public entry and sandbox flow on **December 26, 2026**. It did not change the application or retry failed requests.
+
+| Step | Observed result |
+|---|---|
+| Patient Login | Selected the exact dropdown entry **Mr. Bret Abdul Hayes**, distinct from the also-listed **Bret Abdul Hayes**, and clicked **Login**. |
+| Consent and return | Approved the six narrow permissions, returned to the clean final `/index.html`, and confirmed a connected session guard with exactly six grants. |
+| Patient and categories | Patient **Bret Abdul Hayes**; 48 MedicationRequest records and 43 Condition records; allergies **No records returned**; observations **Could not retrieve**. No observation values or cause of failure were established, and no retry was made. |
+| Source detail | Opened a hydrochlorothiazide 25 mg order: **Completed**, intent **Order**, written **November 19, 2024**; source `MedicationRequest/2a89ee40-606f-4df2-f56c-d845bec0b0c4`. Historical order status was shown rather than inferred current use. |
+| Deliberate packet | Selected exactly that one order; Review packet contained only that order and the patient header remained off. |
+| Download | Download completed. The **727-byte** text summary, prepared `2026-12-26T22:41:22.847Z`, was inspected: exactly the selected hydrochlorothiazide order, the patient-header omission statement with no patient header name, and no authorization material. |
+
+Synthetic downloaded summaries and browser screenshots remain private and are not added to the public source repository.
 
 ## Separate sample and controlled checks
 
@@ -40,8 +55,8 @@ The 20 automated tests use controlled responses for normalization, selection, sc
 
 ## Still to verify or complete
 
-- Nonempty live clinical-category rendering and selection, using available synthetic sandbox records.
-- Actual sandbox Deny/interrupted consent, expiry/reconnect, and applicable live category-failure or partial-result scenarios. Controlled tests already cover selected failure logic; do not present them as observed live responses.
+- Populated observation rendering remains unverified. Live medication/condition retrieval, one-order selection and the downloaded summary contents were verified.
+- Actual sandbox Deny/interrupted consent, expiry/reconnect, and partial-result scenarios. The observation failure above was observed without establishing its cause. Controlled tests already cover selected failure logic; do not present them as observed live responses.
 - Broader keyboard, accessibility and responsive coverage beyond the observed screens/devices; print preview has not been checked.
 - Final documentation/source version freeze after the remaining verification, matching Library package and unaided README reproduction.
 - Femi's narrated 6–8 minute video, accessible YouTube link and separately authorized credential submission. No assignment has been submitted.
