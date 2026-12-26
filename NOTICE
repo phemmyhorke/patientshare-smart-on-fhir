@@ -1,0 +1,9 @@
+PatientShare
+Copyright 2026 Femi Oke
+
+PatientShare application code is licensed under Apache License 2.0.
+Third-party software and font assets retain their respective licenses and
+copyright notices. See THIRD-PARTY-NOTICES.md, dist/vendor/ and dist/fonts/.
+
+This is an independent synthetic-data credential project. No endorsement by
+HL7, SMART Health IT, CMS, IBM, or a healthcare organization is implied.
