@@ -1,12 +1,13 @@
 # Verification status
 
-## Unreleased v0.1.2 local review
+## v0.1.2 source release — deployment verification pending
 
-Base: `48112974163aec18ca559ea7dec4d73458aa95c6`; branch `v0.1.2-fixes`. This review is local and uncommitted. No v0.1.2 public deployment, source commit or workflow result is claimed. Part 2 remains deferred.
+Approved application source: [commit `2d208dd4708df88ebc112b2971220f291b4681e3`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/2d208dd4708df88ebc112b2971220f291b4681e3), based on `48112974163aec18ca559ea7dec4d73458aa95c6`, published on `v0.1.2-fixes`. This release-note update is documentation only. No v0.1.2 workflow, deployment or final-origin live-verification result is claimed yet. Last verified deployed runtime: v0.1.1 at `918e49c98c8b712e6af5b657d17a127dce9ecf41`. Part 2 remains deferred.
 
-| Local check | Observed result and limit |
+| Check | Observed result and limit |
 |---|---|
-| Tests/build | Supplied patch: 28 passing tests. Four added regressions raise the frozen local checkpoint to **32 passed, 0 failed**; the final print-only class/CSS refinement then passed syntax, static build and `git diff --check`. The 32-test pass followed logic corrections; the later refinement preserved every value. The build-only font-license mode change was restored. |
+| Tests/build | Supplied patch: 28 passing tests. Four added regressions bring the approved application to **32 passed, 0 failed**. Release preflight reconfirmed 32 tests, static build and `git diff --check`; font-license mode was restored. |
+| Public v0.1.2 verification | Pending manual Pages deployment, isolated final-origin SMART retrieval/paging/group expansion, and completed PDF/text export verification. |
 | Source safeguards | Medication doses/reference ranges retain source precision; changed observation displays keep **Value as recorded**. Trend unit identities and visible-lead ordering are checked; BP roles must be distinct and short decimals remain unchanged. Config/client/issuer/scopes/PKCE/callback are unchanged; connection changes are limited to the one paging-boundary allowance. |
 | Sample record/packet | BP **118/76 mmHg**, full component labels in source details, two-record BP/Lisinopril packet and patient-header default off verified. |
 | Layout/keyboard | Desktop Before/After used matching viewports; the final 390×844 iframe with 375px content showed no horizontal overflow, including its two-record packet. Mobile patient name/avatar alignment and desktop Review packet count 2 fit were checked. Search/clear restored ten sample records; 3px focus, dialog Tab/Shift+Tab wrap and Escape restoration passed. |

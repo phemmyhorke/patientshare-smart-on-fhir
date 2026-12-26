@@ -4,13 +4,13 @@
 
 Femi should narrate the real behavior in his own words, show readable code, and be able to explain every component. AI, starter code, and library use are permitted; understanding the resulting app is required. Camera is optional. Use OBS Studio for screen and microphone, then review the complete uploaded YouTube recording for readability, audio, duration, and access.
 
-## Unreleased v0.1.2 review notice
+## v0.1.2 source release and recording gate
 
-The local `v0.1.2-fixes` working tree is uncommitted and not deployed. Its final local checkpoint is **32 passing tests** and a successful static build: the supplied 28 tests plus four safety regressions. Part 2 is deferred. Do not film it as a verified deployed release.
+The approved v0.1.2 application source is published as [commit `2d208dd4708df88ebc112b2971220f291b4681e3`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/2d208dd4708df88ebc112b2971220f291b4681e3). Its release preflight passed **32 tests** and the static build: the supplied 28 tests plus four safety regressions. Deployment and final-origin live verification are pending. Part 2 is deferred; do not film a v0.1.2 success narrative until the actual deployed flow is verified.
 
 Sample BP/source details, selection/header default, search, keyboard and narrow layout were checked. Local Login/consent was reached, but the Approve return was blocked from inspection by browser URL policy; successful v0.1.2 authorization, paging and live group expansion remain unverified. Print was invoked without an observable completed PDF; text capture timed out, so current-browser export contents are unverified.
 
-All code links and public results below are **v0.1.1 references**. After Femi approves a commit/deployment, record that exact version, refresh code line anchors and verify its SMART, grouped results and exports before using it in the credential video. No commit or workflow run is claimed here.
+Earlier public results below remain **v0.1.1 history**. The code explanation links now pin the published v0.1.2 application commit; they show implementation, not hosted-verification evidence. Source publication is approved. Record the deployed version and actual SMART, grouped-result and export outcomes before filming; no v0.1.2 workflow result is claimed here.
 
 ## Verified checkpoint and recording gate (v0.1.1 history)
 
@@ -49,15 +49,16 @@ No populated observation rendering, actual sandbox Deny, expiry or partial-resul
 
 ## Code explanation prompts
 
-Use the actual code on screen; avoid reading a prepared protocol claim that has not been verified. The links below are v0.1.1 reference anchors pinned to deployed commit `918e49c98c8b712e6af5b657d17a127dce9ecf41`; they do not point to the uncommitted v0.1.2 code. Defer final v0.1.2 anchors until approval and an actual commit.
+Use the actual code on screen; avoid reading a prepared protocol claim that has not been verified. The links below pin the approved v0.1.2 application commit `2d208dd4708df88ebc112b2971220f291b4681e3`. They remain valid when later commits change documentation only. Public deployment and live outcomes still require verification.
 
-- [Configuration and scopes](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/918e49c98c8b712e6af5b657d17a127dce9ecf41/dist/config.js#L3-L12): Why this issuer? What does `launch/patient` supply? Why each of the five read scopes? Why no write/offline/identity scope?
-- [`connect()` / `authorize()`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/918e49c98c8b712e6af5b657d17a127dce9ecf41/dist/app.js#L118-L125): Where is the redirect constructed? What does the SDK discover and manage? Why require PKCE?
-- [Callback / `ready()`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/918e49c98c8b712e6af5b657d17a127dce9ecf41/dist/app.js#L191-L197) and [`loadLive()`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/918e49c98c8b712e6af5b657d17a127dce9ecf41/dist/app.js#L127-L139): Why call `ready()`? Which exchange does the SDK complete? What does the application check afterward?
-- [Session guards](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/918e49c98c8b712e6af5b657d17a127dce9ecf41/dist/connection.js#L3-L10) and [Patient retrieval](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/918e49c98c8b712e6af5b657d17a127dce9ecf41/dist/connection.js#L73-L78): Why require the expected issuer, actual token, valid unexpired patient context, and matching returned Patient?
-- [Clinical retrieval / `fetchCategory()`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/918e49c98c8b712e6af5b657d17a127dce9ecf41/dist/connection.js#L39-L69): Where is the patient ID inserted? What happens to another patient’s resource, pagination to another host, a denied category, or a timeout?
-- `normalizeResource()`: How do missing values, source absent reasons, dates, units, and statuses remain accurate?
-- `packetRecords()` and `downloadSummary()`: How does deliberate selection limit the exported summary? What does it omit? Why is it not a SMART Health Link or IPS?
+- [Configuration and scopes](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/config.js#L3-L12): Why this issuer? What does `launch/patient` supply? Why each of the five read scopes? Why no write/offline/identity scope?
+- [`connect()` / `authorize()`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/app.js#L155-L163): Where is the redirect constructed? What does the SDK discover and manage? Why require PKCE?
+- [Callback / `ready()`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/app.js#L227-L235) and [`loadLive()`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/app.js#L164-L178): Why call `ready()`? Which exchange does the SDK complete? What does the application check afterward?
+- [Session guards](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/connection.js#L3-L11) and [Patient retrieval](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/connection.js#L75-L81): Why require the expected issuer, actual token, valid unexpired patient context, and matching returned Patient?
+- [Clinical retrieval / `fetchCategory()`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/connection.js#L39-L73): Where is the patient ID inserted? What happens to another patient’s resource, pagination to another host, a denied category, or a timeout?
+- [Observation display/source details](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/model.js#L194-L208) and [`displayNumber()`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/model.js#L57-L64): How are long observation decimals shortened while full source values, medication doses and reference ranges remain precise?
+- [Sorting/grouping](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/model.js#L213-L244) and [trend exclusions](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/model.js#L247-L254): How do valid visible leads, source unit identity, exact values and usable dates control presentation?
+- [Text export](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/app.js#L130-L139), [print markup](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/app.js#L122-L129) and [print lifecycle](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/app.js#L140-L150): How does deliberate selection limit the summary? What is omitted, and why is this neither a SMART Health Link nor IPS?
 
 ## If the sandbox fails during rehearsal
 

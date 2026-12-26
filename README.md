@@ -6,19 +6,19 @@ Built for Femi Oke’s HL7 International Break the Code Fall 2026 credential pro
 
 **Synthetic demonstration data only. No medical advice, clinical-use, privacy-compliance, or production-security claims.**
 
-## Unreleased v0.1.2 local review
+## v0.1.2 source release — deployment verification pending
 
-This is an **uncommitted local working tree** on `v0.1.2-fixes`, based on `48112974163aec18ca559ea7dec4d73458aa95c6`. It has not been pushed, deployed or run through Pages. The public app and the history below remain **v0.1.1**.
+The approved v0.1.2 application source is published as [commit `2d208dd4708df88ebc112b2971220f291b4681e3`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/2d208dd4708df88ebc112b2971220f291b4681e3) on `v0.1.2-fixes`, based on `48112974163aec18ca559ea7dec4d73458aa95c6`. This release-note update changes documentation only. Deployment and final-origin SMART, paging, grouped-result and export verification are pending. The last verified deployed runtime is **v0.1.1**, commit `918e49c98c8b712e6af5b657d17a127dce9ecf41`.
 
 Part 1 adds the exact-FHIR-base paging allowance, observation display numbers with full **Value as recorded** details, dated result groups/trends, and **Print or save as PDF** with a secondary text copy. Medication doses and reference ranges are never rounded. Source unit conflicts suppress trends; retracted results do not lead a group when a usable result exists. BP compaction requires distinct systolic/diastolic components and preserves short decimal precision. SMART configuration and authorization settings are unchanged; no dependencies or app network calls were added. Part 2 is deferred.
 
-The supplied patch passed **28 tests**. Four regression tests—coded unit identity, visible-lead group order, distinct BP roles and BP decimal precision—bring the final frozen local checkpoint to **32 passed, 0 failed**. After the final print-only class/CSS refinement, syntax, static build and `git diff --check` passed; the build-only font-license mode change was restored. The 32-test pass followed the logic corrections; the last refinement changed presentation only.
+The supplied patch passed **28 tests**. Four regression tests—coded unit identity, visible-lead group order, distinct BP roles and BP decimal precision—bring the approved application to **32 passed, 0 failed**. Release preflight reconfirmed all 32 tests, static build and `git diff --check`; the build-only font-license mode change was restored. The published application files match the approved review ZIP exactly.
 
 Local sample checks confirmed **118/76 mmHg**, full source component labels in details, a two-record BP/Lisinopril packet with the patient header off, search/clear restoring ten sample records, visible 3px focus, dialog Tab/Shift+Tab containment and Escape focus restoration. Desktop and a 390px iframe (375px content after its classic scrollbar) showed no horizontal overflow.
 
 The new local SMART attempt reached **Mr. Bret Abdul Hayes → Login → consent**. After Approve, browser URL policy blocked inspection of a `chrome-error` protocol navigation; a fresh canonical local `/index.html` showed the landing page. No positive connected-session evidence, successful v0.1.2 paging or live grouped-result expansion was verified. The blocked attempt was not retried; v0.1.1 live results do not establish v0.1.2 success.
 
-The print action was invoked and its suggested PDF title changed, but no completed PDF was observable. Text download was announced, but capture timed out; current-browser export contents remain unverified. Controlled print-lifecycle probes passed separately. Approval is required before any commit, push or deployment.
+The print action was invoked and its suggested PDF title changed, but no completed PDF was observable. Text download was announced, but capture timed out; current-browser export contents remain unverified. Controlled print-lifecycle probes passed separately. Source publication is approved. No v0.1.2 workflow or deployment result is claimed yet; final-origin SMART and export checks must precede a credential-ready success narrative.
 
 ## v0.1.1 public verification history
 
@@ -39,7 +39,7 @@ Exact callback: **https://phemmyhorke.github.io/patientshare-smart-on-fhir/index
 
 Public source: **https://github.com/phemmyhorke/patientshare-smart-on-fhir**
 
-Both entry points and the source README were verified accessible without account authentication. Use the trailing-slash entry or explicit `index.html`. The app computes its callback from the actual origin and retains the repository prefix. The official synthetic sandbox accepts this public client without a client secret or production registration.
+Both entry points and the source README were verified accessible without account authentication for v0.1.1. The v0.1.2 deployment and final-origin behavior remain pending. Use the trailing-slash entry or explicit `index.html`. The app computes its callback from the actual origin and retains the repository prefix. The official synthetic sandbox accepts this public client without a client secret or production registration.
 
 ## Clinical typography update (v0.1.1)
 
@@ -173,9 +173,9 @@ These are development status statements, not a claim that the credential require
 
 ## Verification and source guide
 
-The v0.1.1 checkpoint ran 20 Node tests covering normalization, zero/false values, dates, source absent reasons, selection precision, issuer/token/patient checks, explicit Patient/category scope restrictions, patient filtering, pagination boundaries/cap, timeout, and distinct retrieval states. Mocked unit responses verify behavior; they do not prove the external SMART exchange.
+The v0.1.2 source passes 32 Node tests; the preceding v0.1.1 checkpoint ran 20. These cover normalization, zero/false values, dates, source absent reasons, selection precision, issuer/token/patient checks, explicit Patient/category scope restrictions, patient filtering, pagination boundaries/cap, timeout, and distinct retrieval states. Mocked unit responses verify behavior; they do not prove the external SMART exchange.
 
-The public source/deployment checkpoint, browser observations and remaining checks are recorded in [docs/VERIFICATION.md](docs/VERIFICATION.md). The successful public-origin launch supersedes the earlier local/private-preview testing blockers for this deployed flow. Reproduce the launch before recording, use the final source version, and describe unobserved denied-consent, expiry and partial-result scenarios as unverified or controlled tests rather than live results.
+The public source/deployment checkpoint, browser observations and remaining checks are recorded in [docs/VERIFICATION.md](docs/VERIFICATION.md). The verified public-origin launches described there are v0.1.1 history, not v0.1.2 success. The v0.1.2 public deployment and live checks remain pending. Reproduce the launch before recording, use the final source version, and describe unobserved denied-consent, expiry and partial-result scenarios as unverified or controlled tests rather than live results.
 
 | File | Responsibility |
 |---|---|
@@ -193,6 +193,6 @@ The public source/deployment checkpoint, browser observations and remaining chec
 
 The official deadline is **Sunday, December 27, 2026, 11:59 p.m. Eastern / 10:59 p.m. Central**. Required items are a working deployed application URL, accessible source repository matching the recording, a reproducible README, and an accessible YouTube demonstration. Aim for 6–8 minutes; the entire video must not exceed 10:00. Femi narrates and explains the actual app and code; camera is optional.
 
-The public repository and Pages app are published, and the public-origin SMART/Patient checkpoint above is verified. This does not establish credential completion. Femi's narrated video, accessible YouTube link, unaided reviewer reproduction and explicit credential submission remain outstanding; no assignment has been submitted.
+The public repository now includes the approved v0.1.2 source; its deployment and final-origin verification remain pending. The public-origin SMART/Patient checkpoints above are verified v0.1.1 history. This does not establish credential completion. Femi's narrated video, accessible YouTube link, unaided reviewer reproduction and explicit credential submission remain outstanding; no assignment has been submitted.
 
 References: [Official credential requirements](https://confluence.hl7.org/spaces/HBC2C/pages/513541787/Week+12-13+Fall+2026+Credential+Requirements), [SMART JS client documentation](https://docs.smarthealthit.org/client-js/), [SMART Health IT launcher](https://launch.smarthealthit.org/), [official SDK source](https://github.com/smart-on-fhir/client-js).
