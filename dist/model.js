@@ -39,13 +39,70 @@ function referenceLabel(reference) {
   return text(reference?.display) || (text(reference?.reference) ? `Referenced record: ${reference.reference}` : NOT_RECORDED);
 }
 
-function quantityLabel(quantity) {
+/** The quantity exactly as the source sent it. */
+function sourceQuantityLabel(quantity) {
   if (!quantity || quantity.value === undefined || quantity.value === null) return NOT_RECORDED;
   const value = scalar(quantity.value) || String(quantity.value);
   return joined([text(quantity.comparator), value, text(quantity.unit) || text(quantity.code)], ' ');
 }
 
-function valueLabel(resource) {
+// Reading-friendly spellings for exact UCUM codes seen in results. Unlisted units are shown as sent.
+const UNIT_LABELS = { 'mm[Hg]': 'mmHg', 'kg/m2': 'kg/m²', '10*3/uL': '×10³/µL', '10*6/uL': '×10⁶/µL', '{score}': '' };
+const unitLabel = quantity => {
+  const unit = text(quantity?.unit) || text(quantity?.code);
+  return Object.hasOwn(UNIT_LABELS, unit) ? UNIT_LABELS[unit] : unit;
+};
+
+/** Shorten only long decimals (more than three places). Shorter source values are never changed. */
+export function displayNumber(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return scalar(value) || String(value);
+  const decimals = (String(value).split('.')[1] || '').length;
+  if (decimals <= 3) return String(value);
+  const size = Math.abs(value);
+  if (size < 0.1) return String(Number(value.toPrecision(2)));
+  return String(Number(value.toFixed(size >= 10 ? 1 : 2)));
+}
+
+/** For observation results only. Medication doses and reference ranges keep sourceQuantityLabel(). */
+function displayQuantity(quantity) {
+  if (!quantity || quantity.value === undefined || quantity.value === null) return NOT_RECORDED;
+  return joined([text(quantity.comparator), displayNumber(quantity.value), unitLabel(quantity)], ' ');
+}
+
+const hasLoinc = (concept, code) => Boolean(concept?.coding?.some(coding => coding.system === 'http://loinc.org' && coding.code === code));
+
+/** Systolic and diastolic, only when the source sends exactly that pair as plain mmHg numbers. */
+function bloodPressure(resource) {
+  if (resource.component?.length !== 2) return null;
+  const roles = ['8480-6', '8462-4'].map(code => resource.component.filter(component => hasLoinc(component.code, code)));
+  if (roles.some(matches => matches.length !== 1) || roles[0][0] === roles[1][0]) return null;
+  const pair = roles.map(matches => matches[0].valueQuantity);
+  const usable = pair.every(quantity => Number.isFinite(quantity?.value) && !quantity.comparator && unitLabel(quantity) === 'mmHg');
+  return usable ? pair.map(quantity => quantity.value) : null;
+}
+
+/** Preserve source unit identity for comparisons; do not infer or convert coded units. */
+function measurementUnitKey(quantity) {
+  const system = text(quantity?.system), code = text(quantity?.code), unit = unitLabel(quantity);
+  if (Boolean(system) !== Boolean(code) || (!unit && !code)) return null;
+  return JSON.stringify([system, code, unit]);
+}
+
+/** Numbers that can be plotted. A value such as "<5" is not an exact point, so it returns null. */
+function measurement(resource) {
+  const pressure = bloodPressure(resource);
+  if (pressure) {
+    const units = resource.component.map(component => measurementUnitKey(component.valueQuantity));
+    if (units.some(unit => !unit) || units[0] !== units[1]) return null;
+    return { values: pressure, unit: 'mmHg', unitIdentity: units[0] };
+  }
+  const quantity = resource.valueQuantity;
+  if (resource.component?.length || !Number.isFinite(quantity?.value) || quantity.comparator) return null;
+  const unitIdentity = measurementUnitKey(quantity);
+  return unitIdentity ? { values: [quantity.value], unit: unitLabel(quantity), unitIdentity } : null;
+}
+
+function valueLabel(resource, quantityLabel = sourceQuantityLabel) {
   if (resource.valueQuantity) return quantityLabel(resource.valueQuantity);
   if (resource.valueCodeableConcept) return codeLabel(resource.valueCodeableConcept);
   if (resource.valueString !== undefined) return scalar(resource.valueString) || NOT_RECORDED;
@@ -91,6 +148,19 @@ export function summarizePatient(patient = {}) {
   };
 }
 
+function observationValue(resource, quantityLabel) {
+  const primaryValue = valueLabel(resource, quantityLabel);
+  if (!resource.component?.length) return primaryValue;
+  const componentValue = resource.component.map(component => `${codeLabel(component.code)}: ${valueLabel(component, quantityLabel)}`).join(' · ');
+  return joined([primaryValue === NOT_RECORDED ? '' : primaryValue, componentValue], ' · ');
+}
+
+/** Results share a group only when the source gives them the same coded test. */
+function observationGroupKey(resource) {
+  const coding = resource.code?.coding?.find(item => text(item.system) && text(item.code));
+  return coding ? `${coding.system}|${coding.code}` : '';
+}
+
 /** Normalize only the resource types supported by PatientShare. Unknown types return null. */
 export function normalizeResource(resource) {
   if (!resource || typeof resource !== 'object') return null;
@@ -99,7 +169,7 @@ export function normalizeResource(resource) {
   let record;
   if (type === 'MedicationRequest') {
     const title = resource.medicationCodeableConcept ? codeLabel(resource.medicationCodeableConcept) : referenceLabel(resource.medicationReference);
-    const instructions = resource.dosageInstruction?.map(dosage => text(dosage.text) || joined([dosage.doseAndRate?.map(dose => dose.doseQuantity ? quantityLabel(dose.doseQuantity) : '').filter(Boolean).join(', '), dosage.route ? codeLabel(dosage.route) : ''], ' · ')).filter(Boolean).join(' · ') || NOT_RECORDED;
+    const instructions = resource.dosageInstruction?.map(dosage => text(dosage.text) || joined([dosage.doseAndRate?.map(dose => dose.doseQuantity ? sourceQuantityLabel(dose.doseQuantity) : '').filter(Boolean).join(', '), dosage.route ? codeLabel(dosage.route) : ''], ' · ')).filter(Boolean).join(' · ') || NOT_RECORDED;
     record = {
       category: 'medications', title, subtitle: instructions,
       status: humanizeCode(resource.status), date: resource.authoredOn || '',
@@ -114,7 +184,7 @@ export function normalizeResource(resource) {
       details: details(['Reaction', reactions], ['Clinical status', resource.clinicalStatus ? codeLabel(resource.clinicalStatus) : NOT_RECORDED], ['Verification', resource.verificationStatus ? codeLabel(resource.verificationStatus) : NOT_RECORDED], ['Criticality', humanizeCode(resource.criticality)], ['Recorded', formatDate(resource.recordedDate)], ['Notes', notesLabel(resource.note)]),
     };
   } else if (type === 'Condition') {
-    const onset = resource.onsetDateTime ? formatDate(resource.onsetDateTime) : resource.onsetAge ? quantityLabel(resource.onsetAge) : resource.onsetPeriod ? periodLabel(resource.onsetPeriod) : text(resource.onsetString) || NOT_RECORDED;
+    const onset = resource.onsetDateTime ? formatDate(resource.onsetDateTime) : resource.onsetAge ? sourceQuantityLabel(resource.onsetAge) : resource.onsetPeriod ? periodLabel(resource.onsetPeriod) : text(resource.onsetString) || NOT_RECORDED;
     record = {
       category: 'conditions', title: codeLabel(resource.code), subtitle: onset === NOT_RECORDED ? 'Onset not recorded' : `Onset: ${onset}`,
       status: resource.clinicalStatus ? codeLabel(resource.clinicalStatus) : NOT_RECORDED,
@@ -122,19 +192,65 @@ export function normalizeResource(resource) {
       details: details(['Clinical status', resource.clinicalStatus ? codeLabel(resource.clinicalStatus) : NOT_RECORDED], ['Verification', resource.verificationStatus ? codeLabel(resource.verificationStatus) : NOT_RECORDED], ['Onset', onset], ['Recorded', formatDate(resource.recordedDate)], ['Notes', notesLabel(resource.note)]),
     };
   } else if (type === 'Observation') {
-    const components = resource.component?.map(component => ({ label: codeLabel(component.code), value: valueLabel(component) })) || [];
-    const primaryValue = valueLabel(resource);
-    const componentValue = components.map(component => `${component.label}: ${component.value}`).join(' · ');
-    const value = components.length ? joined([primaryValue === NOT_RECORDED ? '' : primaryValue, componentValue], ' · ') : primaryValue;
-    const ranges = resource.referenceRange?.map(range => text(range.text) || joined([range.low ? quantityLabel(range.low) : '', range.high ? quantityLabel(range.high) : ''], ' – ')).filter(Boolean).join('; ') || NOT_RECORDED;
+    const sourceValue = observationValue(resource, sourceQuantityLabel);
+    const pressure = bloodPressure(resource);
+    const primaryValue = valueLabel(resource, displayQuantity);
+    const value = pressure
+      ? joined([primaryValue === NOT_RECORDED ? '' : primaryValue, `${pressure.map(displayNumber).join('/')} mmHg`], ' · ')
+      : observationValue(resource, displayQuantity);
+    const ranges = resource.referenceRange?.map(range => text(range.text) || joined([range.low ? sourceQuantityLabel(range.low) : '', range.high ? sourceQuantityLabel(range.high) : ''], ' – ')).filter(Boolean).join('; ') || NOT_RECORDED;
     const date = resource.effectiveDateTime || resource.effectivePeriod?.start || resource.issued || '';
     record = {
       category: 'observations', title: codeLabel(resource.code), subtitle: value,
       status: humanizeCode(resource.status), date,
-      details: details(['Result', value], ['Status', humanizeCode(resource.status)], ['Date', formatDate(date)], ['Reference range from source', ranges], ['Interpretation from source', resource.interpretation?.map(codeLabel).join(', ') || NOT_RECORDED], ['Notes', notesLabel(resource.note)]),
+      groupKey: observationGroupKey(resource), measurement: measurement(resource),
+      details: details(['Result', value], ...(value === sourceValue ? [] : [['Value as recorded', sourceValue]]), ['Status', humanizeCode(resource.status)], ['Date', formatDate(date)], ['Reference range from source', ranges], ['Interpretation from source', resource.interpretation?.map(codeLabel).join(', ') || NOT_RECORDED], ['Notes', notesLabel(resource.note)]),
     };
   } else return null;
   return { key, ...record, raw: resource };
+}
+
+const recordTime = record => {
+  const time = formatDate(record.date) === NOT_RECORDED ? NaN : Date.parse(record.date);
+  return Number.isNaN(time) ? -Infinity : time;
+};
+
+/** Newest first. Records without a usable date go last, and ties keep the source order. */
+export function sortNewestFirst(records) {
+  return records.map(record => [recordTime(record), record]).sort((a, b) => (a[0] === b[0] ? 0 : b[0] - a[0])).map(item => item[1]);
+}
+
+const RETRACTED = new Set(['entered-in-error', 'cancelled']);
+const isRetracted = record => RETRACTED.has(record.raw?.status);
+
+/**
+ * Collect repeats of the same coded result. Expects newest-first records and drops none of them.
+ * `lead` is the newest result the source has not retracted; `others` holds the rest.
+ */
+export function groupResults(records) {
+  const groups = new Map();
+  for (const record of records) {
+    const key = record.groupKey || record.key;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(record);
+  }
+  return [...groups].map(([key, items]) => {
+    const lead = items.find(record => !isRetracted(record)) || items[0];
+    return { key, lead, others: items.filter(record => record !== lead), trend: trendPoints(items) };
+  }).sort((a, b) => {
+    const first = recordTime(a.lead), second = recordTime(b.lead);
+    return first === second ? 0 : second - first;
+  });
+}
+
+/** Oldest-first points for a small trend line, or null when a line could mislead. */
+function trendPoints(items) {
+  const usable = items.filter(record => !isRetracted(record));
+  if (usable.length < 3 || usable.some(record => !record.measurement || recordTime(record) === -Infinity)) return null;
+  const { unit, unitIdentity, values } = usable[0].measurement;
+  if (usable.some(record => record.measurement.unit !== unit || record.measurement.unitIdentity !== unitIdentity || record.measurement.values.length !== values.length)) return null;
+  const points = usable.map(record => ({ time: recordTime(record), values: record.measurement.values })).reverse();
+  return points[0].time === points.at(-1).time ? null : points;
 }
 
 /** A new array containing only records the patient deliberately selected. */

@@ -1,6 +1,24 @@
 # Verification status
 
-## Source and public deployment
+## Unreleased v0.1.2 local review
+
+Base: `48112974163aec18ca559ea7dec4d73458aa95c6`; branch `v0.1.2-fixes`. This review is local and uncommitted. No v0.1.2 public deployment, source commit or workflow result is claimed. Part 2 remains deferred.
+
+| Local check | Observed result and limit |
+|---|---|
+| Tests/build | Supplied patch: 28 passing tests. Four added regressions raise the frozen local checkpoint to **32 passed, 0 failed**; the final print-only class/CSS refinement then passed syntax, static build and `git diff --check`. The 32-test pass followed logic corrections; the later refinement preserved every value. The build-only font-license mode change was restored. |
+| Source safeguards | Medication doses/reference ranges retain source precision; changed observation displays keep **Value as recorded**. Trend unit identities and visible-lead ordering are checked; BP roles must be distinct and short decimals remain unchanged. Config/client/issuer/scopes/PKCE/callback are unchanged; connection changes are limited to the one paging-boundary allowance. |
+| Sample record/packet | BP **118/76 mmHg**, full component labels in source details, two-record BP/Lisinopril packet and patient-header default off verified. |
+| Layout/keyboard | Desktop Before/After used matching viewports; the final 390×844 iframe with 375px content showed no horizontal overflow, including its two-record packet. Mobile patient name/avatar alignment and desktop Review packet count 2 fit were checked. Search/clear restored ten sample records; 3px focus, dialog Tab/Shift+Tab wrap and Escape restoration passed. |
+| Local SMART | Patient Login selected **Mr. Bret Abdul Hayes**, then Login and consent. After Approve, browser URL policy blocked inspection of `chrome-error` navigation. Fresh canonical local `/index.html` showed landing; no positive connected session or live paging/group-expansion success was verified. No retry. |
+| Print | Native print invoked and suggested PDF title changed; no completed PDF file was observable. Controlled lifecycle probes passed separately. |
+| Text export | Download announcement observed; capture timed out, so current-browser file contents are unverified. The inspected 727-byte v0.1.1 summary below remains evidence only for v0.1.1. |
+
+The paging test covers the supplied sandbox-style next-link format; it does not establish the cause of the historical observation failure or a successful live fix. Those claims require later observation on an approved deployed version. Private QA exports and input files do not belong in the tracked source package.
+
+The following sections preserve **v0.1.1 history**.
+
+## Source and public deployment (v0.1.1)
 
 Application checkpoint: **PatientShare v0.1.1**, tested deployed commit [`918e49c98c8b712e6af5b657d17a127dce9ecf41`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/918e49c98c8b712e6af5b657d17a127dce9ecf41). The application files retain baseline `9e9b2ad111771f14e8a52639f89d820f90dc9a4b`; the public snapshot adds the approved Apache-2.0 license, notices, documentation and manual Pages workflow.
 

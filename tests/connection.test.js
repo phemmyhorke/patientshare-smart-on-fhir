@@ -46,3 +46,9 @@ test('granted scopes are compared explicitly',()=>{
 test('a stalled request times out and aborts without blocking other categories',async()=>{let signal;await assert.rejects(()=>withRequestTimeout(s=>{signal=s;return new Promise(()=>{});},5),/timed out/);assert.equal(signal.aborted,true);});
 
 test('explicitly missing Patient permission prevents demographics retrieval',async()=>{await assert.rejects(()=>fetchPatient({getState:()=> 'launch/patient',request:()=>assert.fail('should not fetch')},patientId),/permission/);});
+test('pagination accepts the sandbox base-path link but not a sibling path',async()=>{
+ const run=async next=>{let calls=0;const result=await fetchCategory({request:async()=>{calls++;return calls===1?bundle([med('one')],next):bundle([med('two')]);}},'MedicationRequest',patientId,'patient/MedicationRequest.read');return [calls,result.state,result.records.length];};
+ assert.deepEqual(await run(`${ISS}?_getpages=abc&_getpagesoffset=100&_count=100`),[2,'ready',2]);
+ assert.deepEqual(await run(`${ISS}-other?_getpages=abc`),[1,'failed',0]);
+ assert.deepEqual(await run(`${ISS}/../?_getpages=abc`),[1,'failed',0]);
+});

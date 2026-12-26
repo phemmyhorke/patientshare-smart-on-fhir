@@ -6,7 +6,21 @@ Built for Femi Oke’s HL7 International Break the Code Fall 2026 credential pro
 
 **Synthetic demonstration data only. No medical advice, clinical-use, privacy-compliance, or production-security claims.**
 
-## Current verification status
+## Unreleased v0.1.2 local review
+
+This is an **uncommitted local working tree** on `v0.1.2-fixes`, based on `48112974163aec18ca559ea7dec4d73458aa95c6`. It has not been pushed, deployed or run through Pages. The public app and the history below remain **v0.1.1**.
+
+Part 1 adds the exact-FHIR-base paging allowance, observation display numbers with full **Value as recorded** details, dated result groups/trends, and **Print or save as PDF** with a secondary text copy. Medication doses and reference ranges are never rounded. Source unit conflicts suppress trends; retracted results do not lead a group when a usable result exists. BP compaction requires distinct systolic/diastolic components and preserves short decimal precision. SMART configuration and authorization settings are unchanged; no dependencies or app network calls were added. Part 2 is deferred.
+
+The supplied patch passed **28 tests**. Four regression tests—coded unit identity, visible-lead group order, distinct BP roles and BP decimal precision—bring the final frozen local checkpoint to **32 passed, 0 failed**. After the final print-only class/CSS refinement, syntax, static build and `git diff --check` passed; the build-only font-license mode change was restored. The 32-test pass followed the logic corrections; the last refinement changed presentation only.
+
+Local sample checks confirmed **118/76 mmHg**, full source component labels in details, a two-record BP/Lisinopril packet with the patient header off, search/clear restoring ten sample records, visible 3px focus, dialog Tab/Shift+Tab containment and Escape focus restoration. Desktop and a 390px iframe (375px content after its classic scrollbar) showed no horizontal overflow.
+
+The new local SMART attempt reached **Mr. Bret Abdul Hayes → Login → consent**. After Approve, browser URL policy blocked inspection of a `chrome-error` protocol navigation; a fresh canonical local `/index.html` showed the landing page. No positive connected-session evidence, successful v0.1.2 paging or live grouped-result expansion was verified. The blocked attempt was not retried; v0.1.1 live results do not establish v0.1.2 success.
+
+The print action was invoked and its suggested PDF title changed, but no completed PDF was observable. Text download was announced, but capture timed out; current-browser export contents remain unverified. Controlled print-lifecycle probes passed separately. Approval is required before any commit, push or deployment.
+
+## v0.1.1 public verification history
 
 - Deployed application checkpoint: v0.1.1, public source commit [`918e49c98c8b712e6af5b657d17a127dce9ecf41`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/918e49c98c8b712e6af5b657d17a127dce9ecf41). The application files retain the earlier v0.1.1 baseline; the public snapshot adds licensing, documentation and the Pages workflow.
 - [Pages workflow 52019278232](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52019278232) passed clean installation, all 20 tests (20 passed, 0 failed in [build job 160839578483](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52019278232/job/160839578483)), the static build and deployment. Anonymous checks of both entry points and all published app assets, including four fonts, returned HTTP 200 with bytes matching the approved package.
@@ -50,7 +64,7 @@ Open **http://localhost:5173/**. The exact callback for this origin is **http://
 
 The static source is in `dist/`; the build copies the pinned SMART client and its license into `dist/vendor/` and the pinned IBM Plex Sans fonts and OFL license into `dist/fonts/`. There is no framework compilation step or application backend.
 
-## Launch the SMART sandbox flow
+## Launch the SMART sandbox flow (v0.1.1 verified history)
 
 These steps describe the public flow verified at the checkpoint above. Sandbox sessions and available synthetic records can change.
 
@@ -143,7 +157,7 @@ The review summary contains only selected records and supported displayed fields
 - Do not include authorization URLs with codes/state, storage contents, token responses, passwords, or browser network payloads in screenshots, repositories, exports, or the demonstration video.
 - AI tools assisted development, review, and documentation. Femi must personally understand, verify, and explain the submitted code and actual behavior. HL7 permits AI tools, libraries, and starter code; this statement does not imply that AI disclosure is a separate credential requirement.
 
-## Credential requirement mapping
+## Credential requirement mapping (v0.1.1 evidence)
 
 | Requirement | Evidence in this project | Status |
 |---|---|---|
@@ -159,7 +173,7 @@ These are development status statements, not a claim that the credential require
 
 ## Verification and source guide
 
-`npm test` runs 20 Node tests covering normalization, zero/false values, dates, source absent reasons, selection precision, issuer/token/patient checks, explicit Patient/category scope restrictions, patient filtering, pagination boundaries/cap, timeout, and distinct retrieval states. Mocked unit responses verify behavior; they do not prove the external SMART exchange.
+The v0.1.1 checkpoint ran 20 Node tests covering normalization, zero/false values, dates, source absent reasons, selection precision, issuer/token/patient checks, explicit Patient/category scope restrictions, patient filtering, pagination boundaries/cap, timeout, and distinct retrieval states. Mocked unit responses verify behavior; they do not prove the external SMART exchange.
 
 The public source/deployment checkpoint, browser observations and remaining checks are recorded in [docs/VERIFICATION.md](docs/VERIFICATION.md). The successful public-origin launch supersedes the earlier local/private-preview testing blockers for this deployed flow. Reproduce the launch before recording, use the final source version, and describe unobserved denied-consent, expiry and partial-result scenarios as unverified or controlled tests rather than live results.
 

@@ -4,7 +4,15 @@
 
 Femi should narrate the real behavior in his own words, show readable code, and be able to explain every component. AI, starter code, and library use are permitted; understanding the resulting app is required. Camera is optional. Use OBS Studio for screen and microphone, then review the complete uploaded YouTube recording for readability, audio, duration, and access.
 
-## Verified checkpoint and recording gate
+## Unreleased v0.1.2 review notice
+
+The local `v0.1.2-fixes` working tree is uncommitted and not deployed. Its final local checkpoint is **32 passing tests** and a successful static build: the supplied 28 tests plus four safety regressions. Part 2 is deferred. Do not film it as a verified deployed release.
+
+Sample BP/source details, selection/header default, search, keyboard and narrow layout were checked. Local Login/consent was reached, but the Approve return was blocked from inspection by browser URL policy; successful v0.1.2 authorization, paging and live group expansion remain unverified. Print was invoked without an observable completed PDF; text capture timed out, so current-browser export contents are unverified.
+
+All code links and public results below are **v0.1.1 references**. After Femi approves a commit/deployment, record that exact version, refresh code line anchors and verify its SMART, grouped results and exports before using it in the credential video. No commit or workflow run is claimed here.
+
+## Verified checkpoint and recording gate (v0.1.1 history)
 
 This is a rehearsal outline, not a credential-completion claim. The public checkpoint on December 26, 2026 at approximately 22:30 UTC confirmed the canonical app entry, official consent/Approve/callback, **SMART sandbox connected**, access token/patient context reported by the app, matching requested/granted scopes and actual Patient retrieval. The observed synthetic patient **Aarav HTMA-Demo** had **No records returned** in each of the four clinical categories. The sandbox proceeded directly to consent; the reason was not established.
 
@@ -41,7 +49,7 @@ No populated observation rendering, actual sandbox Deny, expiry or partial-resul
 
 ## Code explanation prompts
 
-Use the actual code on screen; avoid reading a prepared protocol claim that has not been verified. The links below pin the tested deployed commit `918e49c98c8b712e6af5b657d17a127dce9ecf41`; later documentation-only commits preserve those runtime files.
+Use the actual code on screen; avoid reading a prepared protocol claim that has not been verified. The links below are v0.1.1 reference anchors pinned to deployed commit `918e49c98c8b712e6af5b657d17a127dce9ecf41`; they do not point to the uncommitted v0.1.2 code. Defer final v0.1.2 anchors until approval and an actual commit.
 
 - [Configuration and scopes](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/918e49c98c8b712e6af5b657d17a127dce9ecf41/dist/config.js#L3-L12): Why this issuer? What does `launch/patient` supply? Why each of the five read scopes? Why no write/offline/identity scope?
 - [`connect()` / `authorize()`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/918e49c98c8b712e6af5b657d17a127dce9ecf41/dist/app.js#L118-L125): Where is the redirect constructed? What does the SDK discover and manage? Why require PKCE?

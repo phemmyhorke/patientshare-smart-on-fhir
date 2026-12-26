@@ -48,7 +48,9 @@ export async function fetchCategory(client, type, patientId, grantedScope) {
     while (next && pages < MAX_PAGES) {
       const base = new URL(`${ISS}/`);
       const url = new URL(next, base);
-      if (url.origin !== base.origin || !url.pathname.startsWith(`${base.pathname}`)) throw new Error('Unexpected pagination destination');
+      // The sandbox pages from the FHIR base itself (".../fhir?_getpages=..."), so allow that exact path too.
+      const insideIssuer = url.pathname.startsWith(base.pathname) || `${url.pathname}/` === base.pathname;
+      if (url.origin !== base.origin || !insideIssuer) throw new Error('Unexpected pagination destination');
       const bundle = await withRequestTimeout(signal => client.request({url: url.href, signal}, {useRefreshToken: false}));
       if (bundle?.resourceType !== 'Bundle' || bundle.type !== 'searchset') throw new Error('Invalid search response');
       for (const entry of bundle.entry || []) {
