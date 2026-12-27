@@ -69,7 +69,7 @@ These steps reproduce the observed v0.1.2 flow. Sandbox data and session screens
 1. Open **https://phemmyhorke.github.io/patientshare-smart-on-fhir/**. No GitHub account is required.
 2. Click **Connect a sandbox record**; use the actual connection for a SMART demonstration, not the fictional sample.
 3. On **Patient Login**, choose exact **Mr. Adolfo Marquardt** from **Patient**, then **Login**. If consent appears directly, describe that observed behavior without inventing its cause.
-4. Review six narrow permissions and **Approve**. Return to clean **https://phemmyhorke.github.io/patientshare-smart-on-fhir/index.html** and confirm **SMART sandbox connected**.
+4. Review six narrow permissions and **Approve**. Return to clean **https://phemmyhorke.github.io/patientshare-smart-on-fhir/index.html** and confirm **Synthetic data · Connected**.
 5. Open **Connection**. The checkpoint retrieved Patient and all categories: 7 medications, 1 allergy, 7 conditions and 106 observations. Report current outcomes honestly; empty searches do not prove absent clinical history.
 6. In **Health record → Results & vitals**, find **Body Weight**, **Show 9 other results** if still available, and open **April 19, 2011**. Compare the readable value with **Value as recorded**, then select that individual older record.
 7. Open **Review packet**, confirm one selected record/header off, then **Download text copy**. The inspected file contained exactly that older record. **Print or save as PDF** invokes browser printing; a completed native PDF was not captured in verification.
