@@ -6,6 +6,16 @@ Built for Femi Oke’s HL7 International Break the Code Fall 2026 credential pro
 
 **Synthetic demonstration data only. No medical advice, clinical-use, privacy-compliance, or production-security claims.**
 
+## v0.1.3 patient switching — release candidate
+
+A compact **Switch patient** action is visible in the top bar while a live record is connected or retrieving. The existing **Connection → Disconnect** control remains. Either clears this app’s patient, retrieved categories, selections, packet, search/filter, expanded results and open details, then returns to **Connection**. Click **Connect to sandbox** to authorize another synthetic patient when the official sandbox offers its picker.
+
+Disconnect is local: it does not revoke a token or sign out of the sandbox identity service. PatientShare does not add logout URLs or change its client ID, issuer, scopes, PKCE or callback. Abandoned FHIR work is cancelled and drained before another authorization; late SDK completion cannot restore the old record or leave its owned session state behind.
+
+Candidate checks passed **50 tests**, the static build, labelled local controlled-session disconnect/focus checks, sample selection/packet checks, and desktop/narrow layout checks. The 18 new session regressions reproduce 14 failures in the pinned v0.1.2 baseline. A separate normal test of the unchanged public v0.1.2 authorization path switched from Adolfo Marquardt to Bret Abdul Hayes through the official picker, with distinct retrieved records and an empty second packet. That test does not establish live v0.1.3 behavior; final deployment and two-patient verification are pending.
+
+The following v0.1.2 sections retain their verified historical checkpoint.
+
 ## v0.1.2 verified public checkpoint
 
 Application code: [approved commit 2d208dd4708df88ebc112b2971220f291b4681e3](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/2d208dd4708df88ebc112b2971220f291b4681e3). Verified deployed source: [commit f0f3438ca3896712df38243a35f403f6d5dcf3af](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/f0f3438ca3896712df38243a35f403f6d5dcf3af), through [Pages workflow 52028037159](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52028037159): **32 tests passed, 0 failed**, build and deployment succeeded. This documentation update changes no runtime files. Both public entries and all 20 deployed files anonymously matched the approved review ZIP.

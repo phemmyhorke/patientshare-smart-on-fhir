@@ -1,5 +1,18 @@
 # Verification status
 
+## v0.1.3 session-switch candidate
+
+The candidate adds the connected top-bar **Switch patient** shortcut and preserves **Connection → Disconnect**. It clears patient-specific state and returns to Connection. Disconnect aborts retired FHIR reads; a new authorization waits for their SDK cleanup. SDK authorize/ready operations are serialized, stale completions are ignored, and only owned session keys are cleared. The configured issuer, client, scopes, PKCE and callback are unchanged; no SDK or dependency update was made.
+
+- **50/50 tests passed**, including 18 new actual-source session regressions. The same 18 tests against pinned `06f4405cc8ccdec1c218cb64f7fffe0b640faee6` produced 4 passes and 14 failures. Controlled tests cover delayed Patient/category/retry responses, stale SDK writes and callbacks, malformed state, request cancellation, late-401 cleanup ordering, and stopping old pagination.
+- Static build and diff checks passed. Config, SDK, model, authored fixtures and existing tests match the prior source. Project version changes to 0.1.3; dependency inputs remain unchanged.
+- At the actual candidate starting page, the labelled fictional sample still displayed ten records and supported deliberate one-record packet selection with the patient header off.
+- A separate, clearly labelled internal controlled-session fixture (no SMART authorization) displayed the new button. Clicking it after searching/selecting a BP record returned Connection, removed the patient and print packet, and focused main. Keyboard focus on Switch patient used the existing 3px outline. Desktop content width/scrollWidth were 1333/1333. The 390px iframe had 375px content and no overflow; the 320px iframe had 305px content and wrapped the control without overflow. The live-patient status row was corrected to take a full narrow-screen row so it did not compress the name. No fixture code is included in production.
+- A separate public v0.1.2 normal flow tested **Adolfo → Disconnect → Connect → Mr. Bret Abdul Hayes**. The official picker appeared again; Bret returned distinct demographics, 48 medication orders, 43 conditions, 173 observations and no allergies returned, with empty search/default filter/no selected packet. Available fixtures changed between launches. This is evidence for the unchanged sandbox flow, not a completed v0.1.3 test.
+
+Public v0.1.3 deployment, refresh/reload, new top-bar switching and second-patient checks remain pending. No native PDF or fresh public mobile result is claimed.
+
+
 ## v0.1.2 verified public checkpoint
 
 Application [**2d208dd4708df88ebc112b2971220f291b4681e3**](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/2d208dd4708df88ebc112b2971220f291b4681e3); verified deployed source [**f0f3438ca3896712df38243a35f403f6d5dcf3af**](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/f0f3438ca3896712df38243a35f403f6d5dcf3af). Later documentation-only commits preserve that runtime. No token values, authorization codes, raw responses or storage were inspected or copied.

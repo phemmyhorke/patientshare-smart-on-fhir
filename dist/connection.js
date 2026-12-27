@@ -23,20 +23,23 @@ export function hasReadScope(granted, type, search = true) {
   return granted.some(scope => scope === `patient/${type}.read` || scope === 'patient/*.read' || scope === `patient/${type}.rs` || scope === 'patient/*.rs' || (!search && (scope === `patient/${type}.r` || scope === 'patient/*.r')));
 }
 
-export async function withRequestTimeout(operation, timeoutMs = 20000) {
+export async function withRequestTimeout(operation, timeoutMs = 20000, signal) {
   const controller = new AbortController();
   let timer;
+  const abort=()=>controller.abort();
+  signal?.addEventListener('abort',abort,{once:true});
   try {
+    if(signal?.aborted)throw new Error('Request cancelled');
     return await Promise.race([
       operation(controller.signal),
       new Promise((_, reject) => {
         timer = setTimeout(() => { controller.abort(); reject(new Error('Request timed out')); }, timeoutMs);
       })
     ]);
-  } finally { clearTimeout(timer); }
+  } finally { clearTimeout(timer);signal?.removeEventListener('abort',abort); }
 }
 
-export async function fetchCategory(client, type, patientId, grantedScope) {
+export async function fetchCategory(client, type, patientId, grantedScope, signal) {
   if (typeof grantedScope === 'string' && grantedScope && !hasReadScope(grantedScope.split(/\s+/), type)) {
     return { state: 'unavailable', records: [], message: 'Permission for this category was not granted.', pages: 0 };
   }
@@ -51,7 +54,8 @@ export async function fetchCategory(client, type, patientId, grantedScope) {
       // The sandbox pages from the FHIR base itself (".../fhir?_getpages=..."), so allow that exact path too.
       const insideIssuer = url.pathname.startsWith(base.pathname) || `${url.pathname}/` === base.pathname;
       if (url.origin !== base.origin || !insideIssuer) throw new Error('Unexpected pagination destination');
-      const bundle = await withRequestTimeout(signal => client.request({url: url.href, signal}, {useRefreshToken: false}));
+      const bundle = await withRequestTimeout(signal => client.request({url: url.href, signal}, {useRefreshToken: false}),20000,signal);
+      if(signal?.aborted)throw new Error('Request cancelled');
       if (bundle?.resourceType !== 'Bundle' || bundle.type !== 'searchset') throw new Error('Invalid search response');
       for (const entry of bundle.entry || []) {
         const resource = entry.resource;
@@ -72,10 +76,11 @@ export async function fetchCategory(client, type, patientId, grantedScope) {
   }
 }
 
-export async function fetchPatient(client, patientId) {
+export async function fetchPatient(client, patientId, signal) {
   const scope = grantedScopes(client);
   if (scope && !hasReadScope(scope.split(/\s+/), 'Patient', false)) throw new Error('Patient read permission was not granted');
-  const patient = await withRequestTimeout(signal => client.request({url: `Patient/${encodeURIComponent(patientId)}`, signal}, {useRefreshToken: false}));
+  const patient = await withRequestTimeout(signal => client.request({url: `Patient/${encodeURIComponent(patientId)}`, signal}, {useRefreshToken: false}),20000,signal);
+  if(signal?.aborted)throw new Error('Request cancelled');
   if (patient?.resourceType !== 'Patient' || patient.id !== patientId) throw new Error('The sandbox returned a different patient. Connect again.');
   return patient;
 }
@@ -90,12 +95,15 @@ export function scopeDifference(granted) {
   return SCOPES.filter(scope => !values.has(scope));
 }
 
-export function clearSmartSession() {
-  // The SDK stores its state in tab-scoped sessionStorage. Remove only that state.
-  try {
-    const key = JSON.parse(sessionStorage.getItem('SMART_KEY') || 'null');
-    if (typeof key === 'string') sessionStorage.removeItem(key);
-    sessionStorage.removeItem('SMART_KEY');
-    sessionStorage.removeItem('patientshare.pending');
-  } catch { /* Storage may be disabled; no broad clearing of unrelated app data. */ }
+export function clearSmartSession(ownedKeys = []) {
+  // Remove only SDK state and our pending flag, even if its pointer is malformed.
+  let key;
+  try { key = JSON.parse(sessionStorage.getItem('SMART_KEY') || 'null'); }
+  catch { /* An invalid pointer must not prevent reserved-key cleanup. */ }
+  for (const name of new Set([typeof key === 'string' ? key : null, ...ownedKeys, 'SMART_KEY', 'patientshare.pending'])) {
+    if (!name) continue;
+    try { sessionStorage.removeItem(name); }
+    catch { /* Storage may be disabled; never clear unrelated app data. */ }
+  }
+  return typeof key === 'string' ? key : null;
 }

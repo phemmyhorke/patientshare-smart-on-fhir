@@ -26,6 +26,10 @@ let state = { view:'overview', mode:null, phase:'idle', patient:null, categories
 let modal = null;
 let modalTrigger = null;
 let connectionGeneration = 0;
+let smartPending = false;
+const abandonedSmartKeys = new Set();
+let retrievalController = null;
+const pendingReads = new Set();
 const records = () => CATEGORIES.flatMap(c => sortNewestFirst((state.categories[c.key]?.records || []).map(normalizeResource).filter(Boolean)));
 const selectedRecords = () => packetRecords(records(), state.selected);
 const isConnected = () => state.mode === 'live' && state.phase === 'ready';
@@ -41,7 +45,7 @@ function sourcePill() {
 }
 function render() {
   const summary = state.patient ? summarizePatient(state.patient) : null;
-  app.innerHTML = `<div class="shell"><aside class="sidebar"><a class="brand" href="./" aria-label="PatientShare home"><img src="./mark.svg" alt="">PatientShare</a><nav class="nav" aria-label="Main navigation">${navigation()}</nav></aside><div class="workspace"><header class="topbar"><span class="workspace-label">Patient workspace</span><div class="topbar-right">${sourcePill()}${summary?`<div class="avatar" aria-hidden="true">${e(summary.initials)}</div>`:''}</div></header><main id="main" tabindex="-1">${state.error?`<div role="alert" class="banner error"><strong>We couldn’t complete that connection</strong>${e(state.error)} <button class="text-button" data-action="connect">Connect again</button></div>`:''}${state.phase==='loading'?loading():content()}<footer class="footer"><span>For demonstration only. Not a clinical record or medical advice.</span><span class="footer-actions"><button data-action="privacy">About your data</button><span>PatientShare · v0.1.2</span></span></footer></main></div></div>${modal?modalMarkup():''}<div class="print-area">${printMarkup()}</div>`;
+  app.innerHTML = `<div class="shell"><aside class="sidebar"><a class="brand" href="./" aria-label="PatientShare home"><img src="./mark.svg" alt="">PatientShare</a><nav class="nav" aria-label="Main navigation">${navigation()}</nav></aside><div class="workspace"><header class="topbar"><span class="workspace-label">Patient workspace</span><div class="topbar-right">${sourcePill()}${state.mode==='live'&&state.client?`<button class="button small" data-action="disconnect">Switch patient</button>`:''}${summary?`<div class="avatar" aria-hidden="true">${e(summary.initials)}</div>`:''}</div></header><main id="main" tabindex="-1">${state.error?`<div role="alert" class="banner error"><strong>We couldn’t complete that connection</strong>${e(state.error)} <button class="text-button" data-action="connect" ${smartPending?'disabled':''}>Connect again</button></div>`:''}${state.phase==='loading'?loading():content()}<footer class="footer"><span>For demonstration only. Not a clinical record or medical advice.</span><span class="footer-actions"><button data-action="privacy">About your data</button><span>PatientShare · v0.1.3</span></span></footer></main></div></div>${modal?modalMarkup():''}<div class="print-area">${printMarkup()}</div>`;
 }
 function content() {
   if (state.view==='connection') return connectionView();
@@ -52,7 +56,7 @@ function content() {
 }
 function loading() { return `<div class="loading" role="status"><div class="spinner" aria-hidden="true"></div><h1>${state.patient?'Retrieving your records':'Connecting your record'}</h1><p>Loading the synthetic patient and the categories you permitted.</p></div>`; }
 function landing() {
-  return `<div class="page-head"><div><h1>Your health record</h1><p>Review your records and prepare a summary.</p></div></div><section class="welcome"><div class="welcome-content"><h2>Connect a record</h2><p>Select a synthetic patient in the SMART Health IT sandbox. You’ll be asked to approve read-only access.</p><button class="button primary" data-action="connect">${icon('link')}Connect a sandbox record</button></div><div class="welcome-details"><h3>Available information</h3><ul>${CATEGORIES.map(c=>`<li>${c.label}</li>`).join('')}</ul><span class="small-copy">Read-only access to the selected patient</span></div></section><div class="landing-grid"><section class="panel connect-panel"><h2>Fictional sample</h2><p>Explore the workspace with a fictional record, without connecting.</p><button class="text-button" data-action="sample">Explore a fictional sample</button></section><section class="panel connect-panel"><h2>Connection details</h2><p>View access permissions and the status of each retrieval.</p><button class="text-button" data-action="navigate" data-view="connection">View connection details</button></section></div>`;
+  return `<div class="page-head"><div><h1>Your health record</h1><p>Review your records and prepare a summary.</p></div></div><section class="welcome"><div class="welcome-content"><h2>Connect a record</h2><p>Select a synthetic patient in the SMART Health IT sandbox. You’ll be asked to approve read-only access.</p><button class="button primary" data-action="connect" ${smartPending?'disabled':''}>${icon('link')}Connect a sandbox record</button></div><div class="welcome-details"><h3>Available information</h3><ul>${CATEGORIES.map(c=>`<li>${c.label}</li>`).join('')}</ul><span class="small-copy">Read-only access to the selected patient</span></div></section><div class="landing-grid"><section class="panel connect-panel"><h2>Fictional sample</h2><p>Explore the workspace with a fictional record, without connecting.</p><button class="text-button" data-action="sample">Explore a fictional sample</button></section><section class="panel connect-panel"><h2>Connection details</h2><p>View access permissions and the status of each retrieval.</p><button class="text-button" data-action="navigate" data-view="connection">View connection details</button></section></div>`;
 }
 function patientCard() {
   const p = summarizePatient(state.patient);
@@ -111,10 +115,10 @@ function packetView() {
 }
 function connectionView() {
   const connected=isConnected();
-  return `<div class="page-head"><div><h1>Connection</h1><p>Access permissions and retrieval details.</p></div><div class="actions">${connected?`<button class="button" data-action="reload">${icon('refresh')}Refresh records</button><button class="button" data-action="disconnect">Disconnect</button>`:`<button class="button primary" data-action="connect">${icon('link')}Connect to sandbox</button>`}</div></div><div class="connection-grid"><div class="panel"><div class="panel-head"><h2>SMART on FHIR · R4</h2></div><div class="panel-body"><dl class="definition"><dt>Launch type</dt><dd>Patient standalone · Public client</dd><dt>Authorization</dt><dd>Authorization code with S256 PKCE</dd><dt>Client ID</dt><dd><code>${CLIENT_ID}</code></dd><dt>Redirect URI</dt><dd><code>${e(new URL('index.html',location.href).href)}</code></dd><dt>Issuer (iss)</dt><dd><code>${e(ISS)}</code></dd><dt>Session</dt><dd>${connected?'Access token and patient context received':state.mode==='sample'?'Sample mode · No authorization performed':'Not connected'}</dd></dl><div class="divider"></div><h3 style="margin-bottom:12px">Requested permissions</h3><div class="scope-list">${SCOPES.map(s=>e(s)).join('<br>')}</div><p class="small-copy" style="margin-top:14px">Only patient context and read access to the five displayed resource types. No write, offline access, or identity scopes.</p>${connected?`<div class="divider"></div><h3 style="margin-bottom:12px">Granted permissions</h3><p class="scope-list">${state.granted?state.granted.split(/\s+/).map(e).join('<br>'):'The sandbox did not return a scope list. Each request still reports its result.'}</p>${state.granted&&scopeDifference(state.granted).length?'<div class="banner" style="margin-top:16px">Granted scopes differ from the request. Categories without read permission are marked unavailable.</div>':''}`:''}</div></div><div><section class="panel connection-help"><h2>Connecting a record</h2><ol class="help-list"><li>Choose a synthetic patient in the SMART sandbox.</li><li>Click Login. No personal account is needed.</li><li>Review the requested access and approve.</li><li>Return here to review retrieved records.</li></ol><p>The official sandbox simulates identity and permits open data access. PatientShare still requires its authorization-code and access-token exchange before making requests. This demonstrates the protocol, not production access enforcement.</p></section>${state.patient?`<section class="panel connection-help" style="margin-top:24px"><h2>Retrieval status</h2><p>${state.mode==='sample'?'Fictional local sample. These are not retrieval results.':'Each category loads independently, so one failed request won’t hide the others.'}</p><div class="status-row"><span>Patient</span><strong>${state.mode==='sample'?'Sample':'Retrieved'}</strong></div>${CATEGORIES.map(c=>`<div class="status-row"><span>${c.label}<br><code class="resource-type">${c.type}</code></span><strong style="text-align:right">${state.mode==='sample'?'Sample':e(categoryState(c))}</strong></div>`).join('')}</section>`:''}</div></div>`;
+  return `<div class="page-head"><div><h1>Connection</h1><p>Access permissions and retrieval details.</p></div><div class="actions">${connected?`<button class="button" data-action="reload">${icon('refresh')}Refresh records</button><button class="button" data-action="disconnect">Disconnect</button>`:`<button class="button primary" data-action="connect" ${smartPending?'disabled':''}>${icon('link')}Connect to sandbox</button>`}</div></div><div class="connection-grid"><div class="panel"><div class="panel-head"><h2>SMART on FHIR · R4</h2></div><div class="panel-body"><dl class="definition"><dt>Launch type</dt><dd>Patient standalone · Public client</dd><dt>Authorization</dt><dd>Authorization code with S256 PKCE</dd><dt>Client ID</dt><dd><code>${CLIENT_ID}</code></dd><dt>Redirect URI</dt><dd><code>${e(new URL('index.html',location.href).href)}</code></dd><dt>Issuer (iss)</dt><dd><code>${e(ISS)}</code></dd><dt>Session</dt><dd>${connected?'Access token and patient context received':state.mode==='sample'?'Sample mode · No authorization performed':'Not connected'}</dd></dl><div class="divider"></div><h3 style="margin-bottom:12px">Requested permissions</h3><div class="scope-list">${SCOPES.map(s=>e(s)).join('<br>')}</div><p class="small-copy" style="margin-top:14px">Only patient context and read access to the five displayed resource types. No write, offline access, or identity scopes.</p>${connected?`<div class="divider"></div><h3 style="margin-bottom:12px">Granted permissions</h3><p class="scope-list">${state.granted?state.granted.split(/\s+/).map(e).join('<br>'):'The sandbox did not return a scope list. Each request still reports its result.'}</p>${state.granted&&scopeDifference(state.granted).length?'<div class="banner" style="margin-top:16px">Granted scopes differ from the request. Categories without read permission are marked unavailable.</div>':''}`:''}</div></div><div><section class="panel connection-help"><h2>Connecting a record</h2><ol class="help-list"><li>Choose a synthetic patient in the SMART sandbox.</li><li>Click Login. No personal account is needed.</li><li>Review the requested access and approve.</li><li>Return here to review retrieved records.</li></ol><p class="small-copy">Switch patient disconnects this app and clears its record and packet. It does not sign you out of the sandbox or revoke access. Reconnect to use the sandbox’s patient picker when offered.</p><p>The official sandbox simulates identity and permits open data access. PatientShare still requires its authorization-code and access-token exchange before making requests. This demonstrates the protocol, not production access enforcement.</p></section>${state.patient?`<section class="panel connection-help" style="margin-top:24px"><h2>Retrieval status</h2><p>${state.mode==='sample'?'Fictional local sample. These are not retrieval results.':'Each category loads independently, so one failed request won’t hide the others.'}</p><div class="status-row"><span>Patient</span><strong>${state.mode==='sample'?'Sample':'Retrieved'}</strong></div>${CATEGORIES.map(c=>`<div class="status-row"><span>${c.label}<br><code class="resource-type">${c.type}</code></span><strong style="text-align:right">${state.mode==='sample'?'Sample':e(categoryState(c))}</strong></div>`).join('')}</section>`:''}</div></div>`;
 }
 function modalMarkup() {
-  if(modal==='privacy') return `<div class="modal-backdrop" data-backdrop><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title">About your data</h2><button class="close" data-action="close-modal" aria-label="Close">${icon('close')}</button></div><div class="modal-body"><h3>Synthetic records only</h3><p>PatientShare connects exclusively to the official SMART Health IT R4 sandbox. The fictional sample is stored locally and performs no SMART authorization or retrieval.</p><h3>Source information</h3><p>Records reflect the source as retrieved. Medication orders may be historical, and missing records don’t mean a condition or allergy is absent. Open a record to see its details.</p><h3>In your browser</h3><p>Records and packet selections stay in this page’s memory. The SMART client keeps authorization state, including the access token, in this tab’s session storage. Disconnect removes that state and clears records and selections. It does not revoke the sandbox token upstream.</p><h3>Local exports</h3><p>There are no app analytics, advertising tools, or server record storage. The hosting service and sandbox have their own infrastructure logs. The interface font is served locally with the app. A downloaded summary is an unencrypted file; a printed summary goes through your browser and chosen printer.</p><p>No link is created by an export. The summary is not a SMART Health Link or an IPS document.</p><p>For demonstration only. Not a clinical record or medical advice.</p><button class="button" data-action="close-modal">Got it</button></div></section></div>`;
+  if(modal==='privacy') return `<div class="modal-backdrop" data-backdrop><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title">About your data</h2><button class="close" data-action="close-modal" aria-label="Close">${icon('close')}</button></div><div class="modal-body"><h3>Synthetic records only</h3><p>PatientShare connects exclusively to the official SMART Health IT R4 sandbox. The fictional sample is stored locally and performs no SMART authorization or retrieval.</p><h3>Source information</h3><p>Records reflect the source as retrieved. Medication orders may be historical, and missing records don’t mean a condition or allergy is absent. Open a record to see its details.</p><h3>In your browser</h3><p>Records and packet selections stay in this page’s memory. The SMART client keeps authorization state, including the access token, in this tab’s session storage. Disconnect removes that state and clears records and selections. It does not revoke the sandbox token or sign you out of the sandbox. Reconnect to choose another synthetic patient when its picker is offered.</p><h3>Local exports</h3><p>There are no app analytics, advertising tools, or server record storage. The hosting service and sandbox have their own infrastructure logs. The interface font is served locally with the app. A downloaded summary is an unencrypted file; a printed summary goes through your browser and chosen printer.</p><p>No link is created by an export. The summary is not a SMART Health Link or an IPS document.</p><p>For demonstration only. Not a clinical record or medical advice.</p><button class="button" data-action="close-modal">Got it</button></div></section></div>`;
   const r=records().find(item=>item.key===modal);
   if(!r) return '';
   return `<div class="modal-backdrop" data-backdrop><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><p class="eyebrow muted" style="margin-bottom:10px">${e(CATEGORIES.find(c=>c.key===r.category).label)}</p><h2 id="modal-title">${e(r.title)}</h2></div><button class="close" data-action="close-modal" aria-label="Close details">${icon('close')}</button></div><div class="modal-body"><dl class="definition">${r.details.map(d=>`<dt>${e(d.label)}</dt><dd>${e(d.value)}</dd>`).join('')}</dl><div class="divider"></div><p>Shown as recorded by the source. “Not recorded” means the field was missing. It does not confirm that an issue is absent or a treatment is current.</p><button class="button ${state.selected.has(r.key)?'':'primary'}" data-action="toggle-detail" data-key="${e(r.key)}">${state.selected.has(r.key)?'Remove from packet':'Include in packet'}</button><p class="small-copy" style="margin:20px 0 0">${state.mode==='sample'?'Fictional sample':`Source: ${e(r.raw.resourceType)} / ${e(r.raw.id || 'No identifier')}`}</p></div></section></div>`;
@@ -151,25 +155,56 @@ function printSummary() {
 function openModal(id,trigger){modalTrigger=trigger;modal=id;render();document.querySelector('.modal .close')?.focus();}
 function closeModal(){const action=modalTrigger?.dataset?.action;const key=modalTrigger?.dataset?.key;modal=null;render();const candidates=[...document.querySelectorAll('[data-action]')];(candidates.find(el=>el.dataset.action===action&&el.dataset.key===key)||document.querySelector('main'))?.focus();}
 function navigate(view) {state.view=view;state.search='';render();document.querySelector('#main')?.focus();window.scrollTo({top:0,behavior:'instant'});}
-function reset(){connectionGeneration++;clearSmartSession();state={...state,mode:null,phase:'idle',patient:null,categories:{},selected:new Set(),expanded:new Set(),identity:false,error:'',client:null,granted:'',fetchedAt:null};}
+function reset(){
+  connectionGeneration++;
+  retrievalController?.abort();retrievalController=null;
+  const ownedKey=clearSmartSession();
+  if(smartPending&&ownedKey)abandonedSmartKeys.add(ownedKey);
+  modal=null;modalTrigger=null;
+  restorePrintTitle?.();
+  state={view:'overview',mode:null,phase:'idle',patient:null,categories:{},selected:new Set(),expanded:new Set(),filter:'all',search:'',identity:false,error:'',client:null,granted:'',fetchedAt:null};
+}
+function readRequest(operation){
+  const pending=operation();
+  pendingReads.add(pending);
+  return pending.finally(()=>pendingReads.delete(pending));
+}
+async function smartOperation(operation,generation){
+  // Serialize SDK operations: an abandoned SDK result may still write its own session state.
+  smartPending=true;
+  try{return await operation();}
+  finally{
+    const abandoned=generation!==connectionGeneration;
+    if(abandoned)clearSmartSession(abandonedSmartKeys);
+    abandonedSmartKeys.clear();
+    smartPending=false;
+    if(abandoned)render();
+  }
+}
 async function connect() {
-  reset();state.phase='loading';render();
+  if(smartPending)return;
+  reset();const generation=connectionGeneration;state.phase='loading';render();
   try {
+    // A retired SDK request can clear session storage on 401. Drain it before a new launch.
+    await Promise.allSettled([...pendingReads]);
+    if(generation!==connectionGeneration)return;
     if(!window.FHIR?.oauth2) throw new Error('client');
     sessionStorage.setItem('patientshare.pending','true');
     // The official client discovers .well-known/smart-configuration and handles state + PKCE.
-    await window.FHIR.oauth2.authorize({clientId:CLIENT_ID,iss:ISS,redirectUri:new URL('index.html',location.href).href,scope:SCOPES.join(' '),pkceMode:'required'});
-  } catch { clearSmartSession();state.phase='idle';state.error='The SMART sandbox could not be opened. Check your connection and allow tab session storage, then try again.';render(); }
+    await smartOperation(()=>window.FHIR.oauth2.authorize({clientId:CLIENT_ID,iss:ISS,redirectUri:new URL('index.html',location.href).href,scope:SCOPES.join(' '),pkceMode:'required'}),generation);
+  } catch { if(generation!==connectionGeneration)return;clearSmartSession();state.phase='idle';state.error='The SMART sandbox could not be opened. Check your connection and allow tab session storage, then try again.';render(); }
 }
 async function loadLive(client){
   const generation=++connectionGeneration;
+  retrievalController?.abort();retrievalController=new AbortController();
+  const signal=retrievalController.signal;
   state.phase='loading';state.error='';state.mode='live';state.client=client;state.selected.clear();state.identity=false;state.categories={};render();
   try {
     const patientId=assertAuthorized(client);
-    const patient=await fetchPatient(client,patientId);
+    const patient=await readRequest(()=>fetchPatient(client,patientId,signal));
     if(generation!==connectionGeneration)return;
     state.patient=patient;state.granted=grantedScopes(client);render();
-    const results=await Promise.all(CATEGORIES.map(async c=>[c.key,await fetchCategory(client,c.type,patientId,state.granted)]));
+    const results=await Promise.all(CATEGORIES.map(async c=>[c.key,await readRequest(()=>fetchCategory(client,c.type,patientId,state.granted,signal))]));
     if(generation!==connectionGeneration)return;
     state.categories=Object.fromEntries(results);state.phase='ready';state.fetchedAt=new Date();sessionStorage.removeItem('patientshare.pending');
     history.replaceState(null,'',new URL('index.html',location.href).pathname);
@@ -195,7 +230,7 @@ app.addEventListener('click',async event=>{
   if(action==='download'&&state.selected.size)downloadSummary();
   if(action==='print'&&state.selected.size)printSummary();
   if(action==='clear-search'){state.search='';render();document.querySelector('#record-search')?.focus();}
-  if(action==='disconnect'){reset();navigate('overview');announce('Disconnected. Records and selections cleared from this page.');}
+  if(action==='disconnect'){reset();navigate('connection');announce('Disconnected from PatientShare. Records and selections cleared. Connect to choose a synthetic patient. Sandbox sign-in is unchanged.');}
   if(action==='reload'&&state.client)await loadLive(state.client);
   if(action==='retry'&&state.client){
     const category=CATEGORIES.find(c=>c.key===target.dataset.category);
@@ -203,7 +238,7 @@ app.addEventListener('click',async event=>{
     target.disabled=true;target.textContent='Retrieving…';
     try {
       const patientId=assertAuthorized(client);
-      const result=await fetchCategory(client,category.type,patientId,state.granted);
+      const result=await readRequest(()=>fetchCategory(client,category.type,patientId,state.granted,retrievalController?.signal));
       if(generation!==connectionGeneration||state.client!==client)return;
       state.categories[category.key]=result;render();announce(`${category.label}: ${categoryState(category)}`);
     } catch {
@@ -224,12 +259,13 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape'){closeModal();return;}
   if(event.key==='Tab'){const elements=[...document.querySelectorAll('.modal button,.modal a,.modal input,[tabindex="0"]')].filter(el=>!el.disabled);const first=elements[0],last=elements.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}
 });
+const startupGeneration=connectionGeneration;
 render();
 if(!window.FHIR) await new Promise(resolve=>window.addEventListener('load',resolve,{once:true}));
-try{
+if(startupGeneration===connectionGeneration)try{
   const params=new URLSearchParams(location.search);
   const hasCallback=params.has('code')||params.has('state')||params.has('error');
   const hasSession=sessionStorage.getItem('SMART_KEY');
-  if(hasCallback||hasSession){state.phase='loading';render();await loadLive(await window.FHIR.oauth2.ready());}
+  if(hasCallback||hasSession){state.phase='loading';render();const client=await smartOperation(()=>window.FHIR.oauth2.ready(),startupGeneration);if(startupGeneration===connectionGeneration)await loadLive(client);}
   else if(sessionStorage.getItem('patientshare.pending')){clearSmartSession();state.error='Authorization was not completed. Connect again when you’re ready.';render();}
-}catch{clearSmartSession();history.replaceState(null,'',new URL('index.html',location.href).pathname);state.phase='idle';state.error='Authorization was declined or could not be completed. No patient record has been loaded. Connect again to try the sandbox.';render();}
+}catch{if(startupGeneration===connectionGeneration){clearSmartSession();history.replaceState(null,'',new URL('index.html',location.href).pathname);state.phase='idle';state.error='Authorization was declined or could not be completed. No patient record has been loaded. Connect again to try the sandbox.';render();}}
