@@ -6,6 +6,10 @@ Built for Femi Oke’s HL7 International Break the Code Fall 2026 credential pro
 
 **Synthetic demonstration data only. No medical advice, clinical-use, privacy-compliance, or production-security claims.**
 
+## Project baseline and app-specific additions
+
+PatientShare is a new static patient-review application using the official `fhirclient` 3.0.2 library, rather than an unchanged starter application. The library supplies SMART discovery, authorization, token exchange and FHIR-client transport. This repository adds the responsive patient workspace, normalization of five resource types, explicit missing/retrieval states, grouped result history with source precision, deliberate per-record selection and local review packet, and patient-switch session isolation. AI tools and libraries assisted development; this does not claim that Femi wrote the SDK or worked unaided. Femi must be able to explain the resulting app and his own contributions.
+
 ## v0.1.3 verified public checkpoint
 
 Application [**0589613064742a337e1660c2735cab4ae8c6edb1**](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/0589613064742a337e1660c2735cab4ae8c6edb1), deployed through [Pages workflow 52039384468](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52039384468): **50 tests passed, 0 failed**, build and deployment succeeded. Both public entries and all 20 runtime files anonymously matched this source byte-for-byte. Later documentation-only changes preserve that runtime.
@@ -174,15 +178,15 @@ The review summary contains only selected records and supported displayed fields
 - Do not include authorization URLs with codes/state, storage contents, token responses, passwords, or browser network payloads in screenshots, repositories, exports, or the demonstration video.
 - AI tools assisted development, review, and documentation. Femi must personally understand, verify, and explain the submitted code and actual behavior. HL7 permits AI tools, libraries, and starter code; this statement does not imply that AI disclosure is a separate credential requirement.
 
-## Credential requirement mapping (v0.1.1 evidence)
+## Credential requirement mapping (v0.1.3 evidence)
 
 | Requirement | Evidence in this project | Status |
 |---|---|---|
-| 1. Working app and clear purpose | Patient workspace, record details, deliberate selections, local review packet | Public app/live connection, one-order packet selection/download and downloaded text contents verified |
-| 2. FHIR data retrieval and use | Five resource types, patient-scoped requests, pagination and retrieval states | Actual Patient, medications and conditions retrieved; live empty allergies and failed observations also observed |
-| 3. SMART workflow and settings | Official SDK, actual configuration, authorize/ready, required PKCE, token/patient checks | Public consent/Approve/callback completed; app reported token and patient context; six requested scopes matched grants |
-| 4. Accurate and understandable information | Explicit missing/empty/unavailable/failed states; historical and partial-record warnings | Live medication details, empty and failed-category states checked; other failure cases remain controlled tests |
-| 5. Responsible development | Synthetic-only scope, limited reads, local data handling, secret protection, documented limits | Implemented/documented; final materials must be checked |
+| 1. Working app and clear purpose | Patient review workspace, source details, grouped results, deliberate packet selection and Switch patient; library baseline/additions explained above | Implemented; public app, live selection and patient switching verified. Femi's recorded explanation is still required |
+| 2. FHIR data retrieval and use | Patient plus four patient-scoped clinical searches and bounded pagination | Live v0.1.3 Patient, medication orders, conditions and observations retrieved; allergies returned empty. Positive allergy retrieval is documented in v0.1.2 history |
+| 3. SMART workflow and settings | Official SDK, actual authorize/ready path, required PKCE, token/patient checks and six narrow requested scopes | Actual public authorization and patient context verified; Femi must show code and explain all seven mandatory SMART rows in his own words |
+| 4. Accurate and understandable information | Source values/statuses, Not recorded, distinct empty/unavailable/failed states and historical/partial-record limitations | Live empty categories, missing source details and selected-record review verified; other failure and timing cases are controlled tests |
+| 5. Responsible development | Synthetic-only boundary, limited reads, local state cleanup, no public secrets, documented limits | Implemented/documented and 50 tests passed; recording and final submitted materials must still be checked |
 
 **Requirement 6: Not applicable.** The local review summary is not a validated Kill the Clipboard sharing implementation. No SMART Health Link or IPS claim is made.
 
@@ -190,9 +194,9 @@ These are development status statements, not a claim that the credential require
 
 ## Verification and source guide
 
-The v0.1.2 source passes 32 Node tests; the preceding v0.1.1 checkpoint ran 20. These cover normalization, zero/false values, dates, source absent reasons, selection precision, issuer/token/patient checks, explicit Patient/category scope restrictions, patient filtering, pagination boundaries/cap, timeout, and distinct retrieval states. Mocked unit responses verify behavior; they do not prove the external SMART exchange.
+The v0.1.3 source passes 50 Node tests; earlier v0.1.2 and v0.1.1 checkpoints ran 32 and 20. These cover normalization, source precision and absence, deliberate selection, issuer/token/patient and scope guards, patient filtering, pagination, timeout and retrieval states, plus session reset, stale SDK/FHIR responses, request cancellation and cleanup ordering. Controlled responses verify those cases; they do not replace the observed external SMART exchange.
 
-The public source/deployment checkpoint, browser observations and remaining checks are recorded in [docs/VERIFICATION.md](docs/VERIFICATION.md). The latest public checkpoint covers v0.1.2; earlier v0.1.1 results remain labelled history. Public mobile/PDF and unobserved denial/expiry/partial-result scenarios must not be presented as verified. Reproduce the launch before recording, use the final source version, and describe unobserved denied-consent, expiry and partial-result scenarios as unverified or controlled tests rather than live results.
+The public source/deployment checkpoint, browser observations and remaining checks are recorded in [docs/VERIFICATION.md](docs/VERIFICATION.md). The latest public checkpoint covers v0.1.3; earlier v0.1.2 and v0.1.1 results remain labelled history. Public mobile/PDF and unobserved denial/expiry/partial-result scenarios must not be presented as verified. Reproduce the launch before recording, use the final source version, and describe unobserved denied-consent, expiry and partial-result scenarios as unverified or controlled tests rather than live results.
 
 | File | Responsibility |
 |---|---|
@@ -203,13 +207,13 @@ The public source/deployment checkpoint, browser observations and remaining chec
 | `dist/sample.js` | Authored fictional sample, separate from live retrieval |
 | `dist/style.css` | Responsive layout, focus, print presentation |
 | `tests/` | Unit checks |
-| `docs/DEMO-REHEARSAL.md` | Gated 7:20 rehearsal plan |
+| `docs/DEMO-REHEARSAL.md` | Current 7:20 rehearsal cues with pinned runtime code |
 | `docs/VERIFICATION.md` | Verified source/deployment checkpoint, observed results and remaining checks |
 
 ## Submission preparation
 
 The official deadline is **Sunday, December 27, 2026, 11:59 p.m. Eastern / 10:59 p.m. Central**. Required items are a working deployed application URL, accessible source repository matching the recording, a reproducible README, and an accessible YouTube demonstration. Aim for 6–8 minutes; the entire video must not exceed 10:00. Femi narrates and explains the actual app and code; camera is optional.
 
-The approved v0.1.2 runtime is deployed and the public SMART, grouped-result selection and text-download checkpoint above is verified. Earlier v0.1.1 observations remain historical. This does not establish credential completion. Femi's narrated video, accessible YouTube link, unaided reviewer reproduction and explicit credential submission remain outstanding; no assignment has been submitted.
+The v0.1.3 runtime is deployed, with public SMART retrieval, deliberate older-result selection and two-patient switching verified above. The inspected text-download result belongs to v0.1.2 history; it is not a new v0.1.3 download claim. This does not establish credential completion. Femi's narrated video, accessible YouTube link, unaided reviewer reproduction and explicit credential submission remain outstanding; no assignment has been submitted.
 
 References: [Official credential requirements](https://confluence.hl7.org/spaces/HBC2C/pages/513541787/Week+12-13+Fall+2026+Credential+Requirements), [SMART JS client documentation](https://docs.smarthealthit.org/client-js/), [SMART Health IT launcher](https://launch.smarthealthit.org/), [official SDK source](https://github.com/smart-on-fhir/client-js).
