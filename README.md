@@ -6,13 +6,21 @@ Built for Femi Oke’s HL7 International Break the Code Fall 2026 credential pro
 
 **Synthetic demonstration data only. No medical advice, clinical-use, privacy-compliance, or production-security claims.**
 
-## v0.1.3 patient switching — release candidate
+## v0.1.3 verified public checkpoint
+
+Application [**0589613064742a337e1660c2735cab4ae8c6edb1**](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/0589613064742a337e1660c2735cab4ae8c6edb1), deployed through [Pages workflow 52039384468](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52039384468): **50 tests passed, 0 failed**, build and deployment succeeded. Both public entries and all 20 runtime files anonymously matched this source byte-for-byte. Later documentation-only changes preserve that runtime.
 
 A compact **Switch patient** action is visible in the top bar while a live record is connected or retrieving. The existing **Connection → Disconnect** control remains. Either clears this app’s patient, retrieved categories, selections, packet, search/filter, expanded results and open details, then returns to **Connection**. Click **Connect to sandbox** to authorize another synthetic patient when the official sandbox offers its picker.
 
 Disconnect is local: it does not revoke a token or sign out of the sandbox identity service. PatientShare does not add logout URLs or change its client ID, issuer, scopes, PKCE or callback. Abandoned FHIR work is cancelled and drained before another authorization; late SDK completion cannot restore the old record or leave its owned session state behind.
 
-Candidate checks passed **50 tests**, the static build, labelled local controlled-session disconnect/focus checks, sample selection/packet checks, and desktop/narrow layout checks. The 18 new session regressions reproduce 14 failures in the pinned v0.1.2 baseline. A separate normal test of the unchanged public v0.1.2 authorization path switched from Adolfo Marquardt to Bret Abdul Hayes through the official picker, with distinct retrieved records and an empty second packet. That test does not establish live v0.1.3 behavior; final deployment and two-patient verification are pending.
+Local checks passed the static build, labelled controlled-session disconnect/focus and sample packet checks, and desktop/narrow layout checks. The 18 new session regressions reproduce 14 failures in the pinned v0.1.2 baseline. These controlled checks do not claim a live cancellation or 401 race.
+
+The public v0.1.3 test used **Mr. Bret Abdul Hayes** through the official login/consent flow: 48 medication orders, no allergies returned, 43 conditions and 173 observations. After filtering/searching Body Weight, selecting the older **October 10, 2017 — 91 kg** result and checking patient details, the actual top-bar **Switch patient** returned to **Connection** with **Not connected** and removed Bret’s record and packet. It did not automatically authorize another patient.
+
+A normal **Connect to sandbox → Patient Login → Aarav HTMA-Demo → Login → consent → Approve** returned to the clean callback with distinct Aarav demographics and no records returned in all four categories. Health record showed **All records**, blank search and zero selected; the packet showed **No records selected**, with no Bret record. No identity-checkbox state is claimed for that empty packet because the control is absent. **Refresh records** retained only Aarav and the empty categories; Switch patient remained available during loading. Browser reload restored Aarav’s connected display without another launch or prior Bret data.
+
+The existing **Connection → Disconnect** also cleared Aarav’s session display and review state. Browser reload then returned to the unconnected landing page with no prior patient or packet. In a separate fresh tab, **Alex Bennett — Fictional sample** showed ten authored records (2 medications, 2 allergies, 2 conditions, 4 observations), no Switch patient control, and one deliberately selected lisinopril record with patient details unchecked. Connection labelled it sample mode with no authorization performed; reload returned to landing without the sample or packet. No completed native PDF, fresh public mobile result, forced sandbox picker, upstream logout or live cancellation/401 race is claimed.
 
 The following v0.1.2 sections retain their verified historical checkpoint.
 

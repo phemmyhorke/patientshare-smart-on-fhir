@@ -1,8 +1,10 @@
 # Verification status
 
-## v0.1.3 session-switch candidate
+## v0.1.3 verified public checkpoint
 
-The candidate adds the connected top-bar **Switch patient** shortcut and preserves **Connection → Disconnect**. It clears patient-specific state and returns to Connection. Disconnect aborts retired FHIR reads; a new authorization waits for their SDK cleanup. SDK authorize/ready operations are serialized, stale completions are ignored, and only owned session keys are cleared. The configured issuer, client, scopes, PKCE and callback are unchanged; no SDK or dependency update was made.
+Runtime/source [**0589613064742a337e1660c2735cab4ae8c6edb1**](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/0589613064742a337e1660c2735cab4ae8c6edb1), deployed through [workflow 52039384468](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52039384468). Its build/deploy succeeded with **50 tests, 50 passed, 0 failed**. At **2026-12-27T01:41:41Z**, all 21 anonymous URLs covering both entries and all 20 runtime files returned HTTP 200 and exact source bytes. Later documentation-only commits preserve that runtime.
+
+This release adds the connected top-bar **Switch patient** shortcut and preserves **Connection → Disconnect**. It clears patient-specific state and returns to Connection. Disconnect aborts retired FHIR reads; a new authorization waits for their SDK cleanup. SDK authorize/ready operations are serialized, stale completions are ignored, and only owned session keys are cleared. The configured issuer, client, scopes, PKCE and callback are unchanged; no SDK or dependency update was made.
 
 - **50/50 tests passed**, including 18 new actual-source session regressions. The same 18 tests against pinned `06f4405cc8ccdec1c218cb64f7fffe0b640faee6` produced 4 passes and 14 failures. Controlled tests cover delayed Patient/category/retry responses, stale SDK writes and callbacks, malformed state, request cancellation, late-401 cleanup ordering, and stopping old pagination.
 - Static build and diff checks passed. Config, SDK, model, authored fixtures and existing tests match the prior source. Project version changes to 0.1.3; dependency inputs remain unchanged.
@@ -10,7 +12,20 @@ The candidate adds the connected top-bar **Switch patient** shortcut and preserv
 - A separate, clearly labelled internal controlled-session fixture (no SMART authorization) displayed the new button. Clicking it after searching/selecting a BP record returned Connection, removed the patient and print packet, and focused main. Keyboard focus on Switch patient used the existing 3px outline. Desktop content width/scrollWidth were 1333/1333. The 390px iframe had 375px content and no overflow; the 320px iframe had 305px content and wrapped the control without overflow. The live-patient status row was corrected to take a full narrow-screen row so it did not compress the name. No fixture code is included in production.
 - A separate public v0.1.2 normal flow tested **Adolfo → Disconnect → Connect → Mr. Bret Abdul Hayes**. The official picker appeared again; Bret returned distinct demographics, 48 medication orders, 43 conditions, 173 observations and no allergies returned, with empty search/default filter/no selected packet. Available fixtures changed between launches. This is evidence for the unchanged sandbox flow, not a completed v0.1.3 test.
 
-Public v0.1.3 deployment, refresh/reload, new top-bar switching and second-patient checks remain pending. No native PDF or fresh public mobile result is claimed.
+The public v0.1.3 normal-flow checkpoint on December 27, 2026 UTC observed:
+
+| Check | Observed outcome |
+|---|---|
+| Patient A | Official Patient Login/consent returned **Mr. Bret Abdul Hayes** with 48 medication orders, no allergies returned, 43 conditions and 173 observations. |
+| Deliberate old state | Results & vitals filter, Body Weight search and nine older results expanded. Selected **October 10, 2017 — 91 kg**, enabled patient details, opened its details and closed with Escape. |
+| Actual top-bar Switch patient | Returned to Connection: synthetic-data status, **Not connected**, Connect to sandbox. Prior patient rows/name, packet badge, grants/retrieval display and detail dialog absent. No automatic authorization. |
+| Patient B | Normal next Connect opened Patient Login; exact **Aarav HTMA-Demo → Login → consent → Approve** returned to the clean callback. Distinct Aarav patient, all four categories **No records returned**. |
+| New review context | All records filter, blank search, zero shown/selected and no dialog. Packet **No records selected**, with no Bret/2017 weight. The empty packet has no identity checkbox, so its UI checkbox state is not claimed; controlled tests cover internal reset. |
+| Refresh and reload | Refresh retained only Aarav and four empty categories; Switch patient stayed available during loading. Browser reload restored Aarav without a new launch or prior Bret data. |
+| Existing Connection → Disconnect | Immediate Not connected display with patient/grants/retrieval sections and selections removed. Reload returned to the landing page: no selected patient region, Switch patient control, prior patient name, packet badge or automatically restored session. |
+| Separate fictional sample | Fresh public tab showed Alex Bennett, labelled Fictional sample, and ten records (2 medications, 2 allergies, 2 conditions, 4 observations), with no Switch patient button. One lisinopril record selected; packet patient-details checkbox unchecked. Connection showed sample mode/no authorization performed and sample category labels. Reload returned to landing with no sample patient or packet. |
+
+No completed native PDF or fresh public mobile result is claimed. The cancellation/late-401 checks are controlled regressions, not live race observations. The app does not force the sandbox picker or sign out upstream.
 
 
 ## v0.1.2 verified public checkpoint
