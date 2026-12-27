@@ -4,13 +4,13 @@
 
 Femi should narrate the real behavior in his own words, show readable code, and be able to explain every component. AI, starter code, and library use are permitted; understanding the resulting app is required. Camera is optional. Use OBS Studio for screen and microphone, then review the complete uploaded YouTube recording for readability, audio, duration, and access.
 
-## v0.1.2 source release and recording gate
+## v0.1.2 verified recording checkpoint
 
-The approved v0.1.2 application source is published as [commit `2d208dd4708df88ebc112b2971220f291b4681e3`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/2d208dd4708df88ebc112b2971220f291b4681e3). Its release preflight passed **32 tests** and the static build: the supplied 28 tests plus four safety regressions. Deployment and final-origin live verification are pending. Part 2 is deferred; do not film a v0.1.2 success narrative until the actual deployed flow is verified.
+Use application [**2d208dd4708df88ebc112b2971220f291b4681e3**](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/2d208dd4708df88ebc112b2971220f291b4681e3), verified on deployed [**f0f3438ca3896712df38243a35f403f6d5dcf3af**](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/f0f3438ca3896712df38243a35f403f6d5dcf3af) through [workflow 52028037159](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52028037159): **32/32 tests**, build and deployment success. Code links remain pinned to A when later commits change documentation only.
 
-Sample BP/source details, selection/header default, search, keyboard and narrow layout were checked. Local Login/consent was reached, but the Approve return was blocked from inspection by browser URL policy; successful v0.1.2 authorization, paging and live group expansion remain unverified. Print was invoked without an observable completed PDF; text capture timed out, so current-browser export contents are unverified.
+Fresh **Mr. Adolfo Marquardt** Login/consent/Approve returned cleanly with six grants: **7 medications, 1 allergy, 7 conditions, 106 observations**. Body Weight expanded nine older results; only April 19, 2011 was selected. The inspected 766-byte text retained 77.2 kg and exact 77.21813179534287 kg, omitted the optional name header and contained no authorization material.
 
-Earlier public results below remain **v0.1.1 history**. The code explanation links now pin the published v0.1.2 application commit; they show implementation, not hosted-verification evidence. Source publication is approved. Record the deployed version and actual SMART, grouped-result and export outcomes before filming; no v0.1.2 workflow result is claimed here.
+Reproduce current results before filming; counts can change. Public 390px and completed native PDF output remain unverified. Explain the verified text export; show PDF success only after actually checking it. Earlier results below are v0.1.1 history; the following checklist/walkthrough use v0.1.2 and Adolfo.
 
 ## Verified checkpoint and recording gate (v0.1.1 history)
 
@@ -26,30 +26,30 @@ Before recording, reproduce that launch on the final public origin and use the m
 
 No populated observation rendering, actual sandbox Deny, expiry or partial-result scenario is claimed. The observed observation failure has no established cause. See [VERIFICATION.md](VERIFICATION.md). Do not show token values, callback codes/state, raw responses or browser storage to establish authorization.
 
-## Before pressing Record
+## Before pressing Record (v0.1.2)
 
 1. Use synthetic data only. Close unrelated tabs and personal notifications.
-2. Use https://phemmyhorke.github.io/patientshare-smart-on-fhir/ and test the README from a fresh tab first. If **Patient Login** appears, choose **Mr. Bret Abdul Hayes** from the **Patient** dropdown, then **Login**; a distinct **Bret Abdul Hayes** entry is also listed. If consent appears directly, review it and **Approve**; do not infer why the selector was skipped.
+2. Use https://phemmyhorke.github.io/patientshare-smart-on-fhir/ and test the README from a fresh tab first. If **Patient Login** appears, choose exact **Mr. Adolfo Marquardt** from **Patient**, then **Login**. If consent appears directly, review it and **Approve**; do not infer why the selector was skipped.
 3. Keep the submitted code version open at `dist/config.js`, `dist/app.js`, and `dist/connection.js`. Increase text size until readable in a trial recording.
-4. Check which synthetic patient the sandbox actually returns. The populated checkpoint used **Mr. Bret Abdul Hayes**; do not promise fixed counts, available observations or a particular future sandbox response. If needed, plan a clearly separated switch to the fictional sample for packet presentation.
+4. Check which synthetic patient the sandbox actually returns. The v0.1.2 checkpoint used **Mr. Adolfo Marquardt** and loaded all four categories; do not promise fixed counts or a future response. If needed, plan a clearly separated switch to the fictional sample for packet presentation.
 5. Do not show session storage, tokens, token responses, callback URLs containing codes/state, or sensitive browser network payloads.
 6. Rehearse the selection/download using synthetic content. Downloads are unencrypted; they should contain only deliberately selected records.
 7. If a failure or unavailable category is demonstrated with a test fixture, identify it as a controlled test. Do not describe simulated behavior as an observed live sandbox response.
 
-## Timed walkthrough
+## Timed walkthrough (v0.1.2)
 
 | Time | Screen/action | Explanation to cover |
 |---|---|---|
 | 0:00–0:40 | Start page and app purpose | PatientShare helps a patient understand selected records and prepare a deliberate review packet. Synthetic learning project; no clinical advice or provider delivery. Explain the patient review interface, source-aware details, selection, retrieval handling and local packet. Describe your actual contributions and AI assistance accurately. |
-| 0:40–2:00 | Click Connect; select/Login if presented; Approve; return | Patient standalone launch through the official R4 sandbox. The sandbox may present Patient Login or consent directly. For the populated demonstration select **Mr. Bret Abdul Hayes** exactly. The first checkpoint went directly to consent for an unestablished reason; the second showed Patient Login. Show the actual callback and connected state without exposing its query. Explain simulated identity/open-data limits. |
-| 2:00–3:15 | Actual patient overview and Connection retrieval status | Show actual Patient retrieval and the four category results. Explain a patient-scoped request such as `MedicationRequest?patient={id}&_count=100`. Empty searches are valid observed outcomes; do not equate an empty allergy search with no allergies. Inspect the historical hydrochlorothiazide 25 mg order without claiming current use or completeness. |
+| 0:40–2:00 | Connect; exact Mr. Adolfo Marquardt; Login; consent; Approve; return | Patient-standalone R4 sandbox. Show clean callback, connected state and six grants without code/token values. Describe actual screens and simulated identity/open-data limits. |
+| 2:00–3:15 | Patient overview and Connection | Show current category outcomes. Checkpoint: 7 medications, 1 allergy, 7 conditions, 106 observations. Explain patient scoping/requested 100-record page boundary without implying network inspection or complete records. |
 | 3:15–5:20 | Actual configuration and authorization/retrieval code | Cover launch type, issuer and discovery, public client ID versus secret/token, every requested scope, granted-scope differences, exact redirect URI, `FHIR.oauth2.authorize()`, required S256 PKCE, `FHIR.oauth2.ready()` and SDK code/token exchange, then token/patient checks before FHIR requests. |
-| 5:20–6:15 | Retrieval states; labelled sample details if live categories are empty | Explain the observed empty allergy result and observation retrieval failure without inventing a cause; distinguish unobserved scenarios from controlled tests. If needed, Disconnect and choose **Explore a fictional sample**, explicitly naming the mode switch. Show source details/**Not recorded** in that sample. Describe independent categories, retry, timeout and page cap. |
-| 6:15–7:20 | Select records in the identified live/sample mode; packet/download; About your data | State the source mode. Selections and patient header start empty/off. Explain the unencrypted local file, unchanged source notes, no provider delivery, synthetic-only scope, token session storage, Disconnect limits and production limitations. A sample packet proves only sample behavior. State Requirement 6 is not applicable. |
+| 5:20–6:15 | Body Weight history/oldest detail | Latest June 9, 2020, trend line, Show 9 other results if still present. Open April 19, 2011; compare 77.2 kg with recorded 77.21813179534287 kg. Select that older result; grouping keeps individual choices and is not clinical interpretation. |
+| 6:15–7:20 | One-item packet; Download text copy; limits | Confirm only older record/header off. Inspect text against selection; checkpoint file 766 bytes, no latest/other records or authorization material. Explain unencrypted output and header-omission limits. Native PDF remains unverified. Requirement 6: Not applicable. |
 
 ## Code explanation prompts
 
-Use the actual code on screen; avoid reading a prepared protocol claim that has not been verified. The links below pin the approved v0.1.2 application commit `2d208dd4708df88ebc112b2971220f291b4681e3`. They remain valid when later commits change documentation only. Public deployment and live outcomes still require verification.
+Use the actual code on screen; avoid reading a prepared protocol claim that has not been verified. The links below pin the approved v0.1.2 application commit `2d208dd4708df88ebc112b2971220f291b4681e3`. They remain valid when later commits change documentation only. The public v0.1.2 checkpoint is above; remaining public-mobile/PDF and unobserved failure cases must not be claimed as verified.
 
 - [Configuration and scopes](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/config.js#L3-L12): Why this issuer? What does `launch/patient` supply? Why each of the five read scopes? Why no write/offline/identity scope?
 - [`connect()` / `authorize()`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/2d208dd4708df88ebc112b2971220f291b4681e3/dist/app.js#L155-L163): Where is the redirect constructed? What does the SDK discover and manage? Why require PKCE?

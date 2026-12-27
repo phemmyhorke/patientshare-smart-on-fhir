@@ -1,21 +1,23 @@
 # Verification status
 
-## v0.1.2 source release — deployment verification pending
+## v0.1.2 verified public checkpoint
 
-Approved application source: [commit `2d208dd4708df88ebc112b2971220f291b4681e3`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/2d208dd4708df88ebc112b2971220f291b4681e3), based on `48112974163aec18ca559ea7dec4d73458aa95c6`, published on `v0.1.2-fixes`. This release-note update is documentation only. No v0.1.2 workflow, deployment or final-origin live-verification result is claimed yet. Last verified deployed runtime: v0.1.1 at `918e49c98c8b712e6af5b657d17a127dce9ecf41`. Part 2 remains deferred.
+Application [**2d208dd4708df88ebc112b2971220f291b4681e3**](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/2d208dd4708df88ebc112b2971220f291b4681e3); verified deployed source [**f0f3438ca3896712df38243a35f403f6d5dcf3af**](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/f0f3438ca3896712df38243a35f403f6d5dcf3af). Later documentation-only commits preserve that runtime. No token values, authorization codes, raw responses or storage were inspected or copied.
 
 | Check | Observed result and limit |
 |---|---|
-| Tests/build | Supplied patch: 28 passing tests. Four added regressions bring the approved application to **32 passed, 0 failed**. Release preflight reconfirmed 32 tests, static build and `git diff --check`; font-license mode was restored. |
-| Public v0.1.2 verification | Pending manual Pages deployment, isolated final-origin SMART retrieval/paging/group expansion, and completed PDF/text export verification. |
-| Source safeguards | Medication doses/reference ranges retain source precision; changed observation displays keep **Value as recorded**. Trend unit identities and visible-lead ordering are checked; BP roles must be distinct and short decimals remain unchanged. Config/client/issuer/scopes/PKCE/callback are unchanged; connection changes are limited to the one paging-boundary allowance. |
-| Sample record/packet | BP **118/76 mmHg**, full component labels in source details, two-record BP/Lisinopril packet and patient-header default off verified. |
-| Layout/keyboard | Desktop Before/After used matching viewports; the final 390×844 iframe with 375px content showed no horizontal overflow, including its two-record packet. Mobile patient name/avatar alignment and desktop Review packet count 2 fit were checked. Search/clear restored ten sample records; 3px focus, dialog Tab/Shift+Tab wrap and Escape restoration passed. |
-| Local SMART | Patient Login selected **Mr. Bret Abdul Hayes**, then Login and consent. After Approve, browser URL policy blocked inspection of `chrome-error` navigation. Fresh canonical local `/index.html` showed landing; no positive connected session or live paging/group-expansion success was verified. No retry. |
-| Print | Native print invoked and suggested PDF title changed; no completed PDF file was observable. Controlled lifecycle probes passed separately. |
-| Text export | Download announcement observed; capture timed out, so current-browser file contents are unverified. The inspected 727-byte v0.1.1 summary below remains evidence only for v0.1.1. |
+| Build/deployment | [Workflow 52028037159](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52028037159) succeeded at B. Build job 160867535007: **32 tests, 32 passed, 0 failed**, static build ready. Deploy job 160867621740 succeeded. Supplied patch 28 plus four regressions explains 32. |
+| Source/access | A matched the 34-file approved ZIP; B changed only three docs. At December 26, 23:58:36 UTC, both entries/all 20 files (21 URLs; four fonts/SDK/licenses included) returned HTTP 200 and matched approved bytes anonymously, without sandbox requests. |
+| SMART | Fresh public Connect → Patient Login → exact **Mr. Adolfo Marquardt** → Login → six-permission consent → Approve → clean final index.html. Connection reported token/patient context, patient-standalone public client, S256 PKCE and six requested/granted scopes. |
+| Retrieval | Synthetic Patient **Adolfo Marquardt**; **7 MedicationRequest, 1 AllergyIntolerance, 7 Condition, 106 Observation**. UI count 106 exercises requested 100/page boundary; no network-payload inspection. |
+| Group/source | Body Weight lead **June 9, 2020**, visible flat sparkline, **Show 9 other results**; expanded nine older results. Oldest **April 19, 2011**: **77.2 kg** displayed, **77.21813179534287 kg** recorded; source Observation/da08fb28-6d66-43f9-af68-a624f26a2b0f. |
+| Older selection/text | Selected that old record only; one-item packet/header off by default. Inspected **766-byte** text prepared **2026-12-27T00:00:31.132Z**: exactly old record and readable/exact values, no latest-2020/other records, Adolfo/name header or authorization material. Header omission does not de-identify free text. |
+| Desktop/keyboard | Client/document **1348px/1348px**, no horizontal overflow. Escape restored the Body Weight trigger with **3px solid** focus. |
+| Public limits | Public 390px viewport control was unavailable, so no public-mobile claim. Native PDF save was not captured; no completed-PDF validation. Actual Deny, expiry and partial-result scenarios remain unobserved. |
 
-The paging test covers the supplied sandbox-style next-link format; it does not establish the cause of the historical observation failure or a successful live fix. Those claims require later observation on an approved deployed version. Private QA exports and input files do not belong in the tracked source package.
+Earlier local review passed the 390px iframe/375px-content sample layout, two-record BP/Lisinopril packet, source details, search and modal focus. Its local callback inspection was blocked after Approve and export capture timed out. Those historical local limits are separate from the successful public SMART/text check. Controlled print-lifecycle probes passed; they do not prove a completed PDF.
+
+No issuer/client/scopes/PKCE/callback or dependency changes; connection differs only by the authorized paging allowance. Doses/reference ranges retain precision; changed observation displays retain exact source details. Part 2 is deferred. The v0.1.1 observation failure remains history with its network cause uninspected. No clinical/security/compliance or credential-completion claim is made.
 
 The following sections preserve **v0.1.1 history**.
 

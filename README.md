@@ -6,19 +6,17 @@ Built for Femi Oke’s HL7 International Break the Code Fall 2026 credential pro
 
 **Synthetic demonstration data only. No medical advice, clinical-use, privacy-compliance, or production-security claims.**
 
-## v0.1.2 source release — deployment verification pending
+## v0.1.2 verified public checkpoint
 
-The approved v0.1.2 application source is published as [commit `2d208dd4708df88ebc112b2971220f291b4681e3`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/2d208dd4708df88ebc112b2971220f291b4681e3) on `v0.1.2-fixes`, based on `48112974163aec18ca559ea7dec4d73458aa95c6`. This release-note update changes documentation only. Deployment and final-origin SMART, paging, grouped-result and export verification are pending. The last verified deployed runtime is **v0.1.1**, commit `918e49c98c8b712e6af5b657d17a127dce9ecf41`.
+Application code: [approved commit 2d208dd4708df88ebc112b2971220f291b4681e3](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/2d208dd4708df88ebc112b2971220f291b4681e3). Verified deployed source: [commit f0f3438ca3896712df38243a35f403f6d5dcf3af](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/f0f3438ca3896712df38243a35f403f6d5dcf3af), through [Pages workflow 52028037159](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52028037159): **32 tests passed, 0 failed**, build and deployment succeeded. This documentation update changes no runtime files. Both public entries and all 20 deployed files anonymously matched the approved review ZIP.
 
-Part 1 adds the exact-FHIR-base paging allowance, observation display numbers with full **Value as recorded** details, dated result groups/trends, and **Print or save as PDF** with a secondary text copy. Medication doses and reference ranges are never rounded. Source unit conflicts suppress trends; retracted results do not lead a group when a usable result exists. BP compaction requires distinct systolic/diastolic components and preserves short decimal precision. SMART configuration and authorization settings are unchanged; no dependencies or app network calls were added. Part 2 is deferred.
+- Fresh public **Connect → Patient Login → Mr. Adolfo Marquardt → Login → six-permission consent → Approve → clean final index.html** completed. Connection reported access token/patient context, patient-standalone public client, S256 PKCE and all six requested grants; no credential values or storage were inspected.
+- Actual outcomes: **7 medication orders, 1 allergy, 7 conditions, 106 observations**. Displaying 106 observations exercises the requested 100-record page boundary; network payloads were not inspected. Counts can change.
+- Body Weight showed its latest result on **June 9, 2020**, a visible flat trend line and **Show 9 other results**. Expanded oldest **April 19, 2011** displayed **77.2 kg** while **Value as recorded** retained **77.21813179534287 kg**. Only that older record was selected.
+- Its one-item packet kept the patient header off. The inspected **766-byte text copy** contained exactly the selected older record and readable/exact values; no latest-2020/other clinical records, patient-name header or authorization material.
+- Desktop client/document widths both measured **1348px**; Escape restored the Body Weight trigger's 3px focus outline. Public 390px rendering and a completed native PDF save were **not verified**. Separate local 390px review and controlled print-lifecycle probes passed; neither proves a completed PDF.
 
-The supplied patch passed **28 tests**. Four regression tests—coded unit identity, visible-lead group order, distinct BP roles and BP decimal precision—bring the approved application to **32 passed, 0 failed**. Release preflight reconfirmed all 32 tests, static build and `git diff --check`; the build-only font-license mode change was restored. The published application files match the approved review ZIP exactly.
-
-Local sample checks confirmed **118/76 mmHg**, full source component labels in details, a two-record BP/Lisinopril packet with the patient header off, search/clear restoring ten sample records, visible 3px focus, dialog Tab/Shift+Tab containment and Escape focus restoration. Desktop and a 390px iframe (375px content after its classic scrollbar) showed no horizontal overflow.
-
-The new local SMART attempt reached **Mr. Bret Abdul Hayes → Login → consent**. After Approve, browser URL policy blocked inspection of a `chrome-error` protocol navigation; a fresh canonical local `/index.html` showed the landing page. No positive connected-session evidence, successful v0.1.2 paging or live grouped-result expansion was verified. The blocked attempt was not retried; v0.1.1 live results do not establish v0.1.2 success.
-
-The print action was invoked and its suggested PDF title changed, but no completed PDF was observable. Text download was announced, but capture timed out; current-browser export contents remain unverified. Controlled print-lifecycle probes passed separately. Source publication is approved. No v0.1.2 workflow or deployment result is claimed yet; final-origin SMART and export checks must precede a credential-ready success narrative.
+The supplied 28 tests plus four safety regressions total 32. Part 1 adds the exact-base paging allowance, precise source details, safe grouping/trends, **Print or save as PDF** and **Download text copy**. Doses/reference ranges are never rounded; config/auth settings and dependencies are unchanged. Part 2 is deferred. Earlier local callback/export-capture limits are historical, separate from this successful public SMART/text checkpoint.
 
 ## v0.1.1 public verification history
 
@@ -39,7 +37,7 @@ Exact callback: **https://phemmyhorke.github.io/patientshare-smart-on-fhir/index
 
 Public source: **https://github.com/phemmyhorke/patientshare-smart-on-fhir**
 
-Both entry points and the source README were verified accessible without account authentication for v0.1.1. The v0.1.2 deployment and final-origin behavior remain pending. Use the trailing-slash entry or explicit `index.html`. The app computes its callback from the actual origin and retains the repository prefix. The official synthetic sandbox accepts this public client without a client secret or production registration.
+Both public entries and all 20 v0.1.2 files were verified anonymously against the approved snapshot; source remains public. The actual SMART checkpoint is recorded above. Use the trailing-slash entry or explicit `index.html`. The app computes its callback from the actual origin and retains the repository prefix. The official synthetic sandbox accepts this public client without a client secret or production registration.
 
 ## Clinical typography update (v0.1.1)
 
@@ -64,19 +62,20 @@ Open **http://localhost:5173/**. The exact callback for this origin is **http://
 
 The static source is in `dist/`; the build copies the pinned SMART client and its license into `dist/vendor/` and the pinned IBM Plex Sans fonts and OFL license into `dist/fonts/`. There is no framework compilation step or application backend.
 
-## Launch the SMART sandbox flow (v0.1.1 verified history)
+## Launch the SMART sandbox flow (v0.1.2)
 
-These steps describe the public flow verified at the checkpoint above. Sandbox sessions and available synthetic records can change.
+These steps reproduce the observed v0.1.2 flow. Sandbox data and session screens can change.
 
-1. Open the canonical Pages starting URL above, or http://localhost:5173/ for local development. The public app does not require a GitHub account.
-2. Click **Connect a sandbox record**. Do not choose the fictional sample for an authorization demonstration.
-3. If the official SMART Health IT R4 sandbox shows **Patient Login**, choose a synthetic patient from the **Patient** dropdown and click **Login**. If it shows consent directly, review that screen and continue with **Approve**. For the populated-patient demonstration, choose the exact dropdown label **Mr. Bret Abdul Hayes**, not the separately listed **Bret Abdul Hayes**. The first checkpoint proceeded directly to consent for an unestablished reason; the second displayed Patient Login. No personal patient account or real health information is needed.
-4. Review the six requested permissions and click **Approve**.
-5. Return to **https://phemmyhorke.github.io/patientshare-smart-on-fhir/index.html**. A successful launch shows **SMART sandbox connected**, a patient header, and independent retrieval results. Open **Connection** to confirm the selected patient was retrieved, the configuration, granted permissions and category results. The first observed patient was **Aarav HTMA-Demo**, with all four clinical categories empty. The second patient, **Bret Abdul Hayes**, returned medications and conditions, empty allergies and a failed observation retrieval. Availability and counts can change; empty searches do not establish an absence of clinical history.
-6. When clinical records are available, open **Health record**, inspect a record, select it, and open **Review packet**. Check each selected item, optionally enable the patient header, then download the local summary. If the chosen live patient has no returned clinical records, the live packet remains empty; do not substitute sample records into that session.
-7. **Refresh records** repeats the authorized retrieval. **Disconnect** clears this page's records/selections and the SDK session state used by the app. It does not sign out of the sandbox or revoke its token. Do not assume which sandbox screen a later connection will present.
+1. Open **https://phemmyhorke.github.io/patientshare-smart-on-fhir/**. No GitHub account is required.
+2. Click **Connect a sandbox record**; use the actual connection for a SMART demonstration, not the fictional sample.
+3. On **Patient Login**, choose exact **Mr. Adolfo Marquardt** from **Patient**, then **Login**. If consent appears directly, describe that observed behavior without inventing its cause.
+4. Review six narrow permissions and **Approve**. Return to clean **https://phemmyhorke.github.io/patientshare-smart-on-fhir/index.html** and confirm **SMART sandbox connected**.
+5. Open **Connection**. The checkpoint retrieved Patient and all categories: 7 medications, 1 allergy, 7 conditions and 106 observations. Report current outcomes honestly; empty searches do not prove absent clinical history.
+6. In **Health record → Results & vitals**, find **Body Weight**, **Show 9 other results** if still available, and open **April 19, 2011**. Compare the readable value with **Value as recorded**, then select that individual older record.
+7. Open **Review packet**, confirm one selected record/header off, then **Download text copy**. The inspected file contained exactly that older record. **Print or save as PDF** invokes browser printing; a completed native PDF was not captured in verification.
+8. **Disconnect** clears page records/selections and the app's SDK state; it does not revoke the sandbox token or sign out upstream.
 
-For a deterministic, separate packet demonstration, open **Connection**, choose **Disconnect** if connected, then choose **Explore a fictional sample** from the starting screen. It contains ten authored fictional records for Alex Bennett. The sample banner and source labels remain visible; this mode performs no SMART authorization or sandbox retrieval.
+For a separate deterministic example, Disconnect and **Explore a fictional sample**. Its ten authored records/banner remain labelled; this mode performs no SMART authorization or sandbox retrieval.
 
 ## Actual SMART configuration
 
@@ -175,7 +174,7 @@ These are development status statements, not a claim that the credential require
 
 The v0.1.2 source passes 32 Node tests; the preceding v0.1.1 checkpoint ran 20. These cover normalization, zero/false values, dates, source absent reasons, selection precision, issuer/token/patient checks, explicit Patient/category scope restrictions, patient filtering, pagination boundaries/cap, timeout, and distinct retrieval states. Mocked unit responses verify behavior; they do not prove the external SMART exchange.
 
-The public source/deployment checkpoint, browser observations and remaining checks are recorded in [docs/VERIFICATION.md](docs/VERIFICATION.md). The verified public-origin launches described there are v0.1.1 history, not v0.1.2 success. The v0.1.2 public deployment and live checks remain pending. Reproduce the launch before recording, use the final source version, and describe unobserved denied-consent, expiry and partial-result scenarios as unverified or controlled tests rather than live results.
+The public source/deployment checkpoint, browser observations and remaining checks are recorded in [docs/VERIFICATION.md](docs/VERIFICATION.md). The latest public checkpoint covers v0.1.2; earlier v0.1.1 results remain labelled history. Public mobile/PDF and unobserved denial/expiry/partial-result scenarios must not be presented as verified. Reproduce the launch before recording, use the final source version, and describe unobserved denied-consent, expiry and partial-result scenarios as unverified or controlled tests rather than live results.
 
 | File | Responsibility |
 |---|---|
@@ -193,6 +192,6 @@ The public source/deployment checkpoint, browser observations and remaining chec
 
 The official deadline is **Sunday, December 27, 2026, 11:59 p.m. Eastern / 10:59 p.m. Central**. Required items are a working deployed application URL, accessible source repository matching the recording, a reproducible README, and an accessible YouTube demonstration. Aim for 6–8 minutes; the entire video must not exceed 10:00. Femi narrates and explains the actual app and code; camera is optional.
 
-The public repository now includes the approved v0.1.2 source; its deployment and final-origin verification remain pending. The public-origin SMART/Patient checkpoints above are verified v0.1.1 history. This does not establish credential completion. Femi's narrated video, accessible YouTube link, unaided reviewer reproduction and explicit credential submission remain outstanding; no assignment has been submitted.
+The approved v0.1.2 runtime is deployed and the public SMART, grouped-result selection and text-download checkpoint above is verified. Earlier v0.1.1 observations remain historical. This does not establish credential completion. Femi's narrated video, accessible YouTube link, unaided reviewer reproduction and explicit credential submission remain outstanding; no assignment has been submitted.
 
 References: [Official credential requirements](https://confluence.hl7.org/spaces/HBC2C/pages/513541787/Week+12-13+Fall+2026+Credential+Requirements), [SMART JS client documentation](https://docs.smarthealthit.org/client-js/), [SMART Health IT launcher](https://launch.smarthealthit.org/), [official SDK source](https://github.com/smart-on-fhir/client-js).
