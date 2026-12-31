@@ -1,219 +1,183 @@
-# PatientShare
+# PatientShare — SMART on FHIR
 
-PatientShare is a patient review workspace for synthetic SMART on FHIR R4 records. Patients can review medications, allergies, conditions, and results; inspect source details; and deliberately choose individual records for a local review summary.
+A patient-facing workspace for reviewing health records, understanding what the source actually says, and choosing individual records for a local review packet.
 
-Built for Femi Oke’s HL7 International Break the Code Fall 2026 credential project. This is a separate project from his consent-aware FHIR research prototype.
+**Femi Oke | HL7 International Break the Code · Fall 2026 | v0.1.3 (submitted application)**
 
-**Synthetic demonstration data only. No medical advice, clinical-use, privacy-compliance, or production-security claims.**
+| Review materials | Link |
+|---|---|
+| **Launch the working app** | [Open PatientShare](https://phemmyhorke.github.io/patientshare-smart-on-fhir/) |
+| **Source repository** | [View source code on GitHub](https://github.com/phemmyhorke/patientshare-smart-on-fhir) |
+| **Submitted demonstration** | [Watch the 7:28 video on YouTube](https://youtu.be/e4m8zqFdG5I) |
+| Verified application checkpoint | [Runtime commit](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/0589613064742a337e1660c2735cab4ae8c6edb1) · [Passing build and deployment](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52039384468) |
 
-## Project baseline and app-specific additions
+![PatientShare v0.1.3 showing connected synthetic patient record counts, including empty allergies](docs/patientshare-v013-overview.jpg)
 
-PatientShare is a new static patient-review application using the official `fhirclient` 3.0.2 library, rather than an unchanged starter application. The library supplies SMART discovery, authorization, token exchange and FHIR-client transport. This repository adds the responsive patient workspace, normalization of five resource types, explicit missing/retrieval states, grouped result history with source precision, deliberate per-record selection and local review packet, and patient-switch session isolation. AI tools and libraries assisted development; this does not claim that Femi wrote the SDK or worked unaided. Femi must be able to explain the resulting app and his own contributions.
+*The submitted v0.1.3 interface during a verified SMART sandbox session. All patient information shown is synthetic; counts may vary between sessions.*
 
-## v0.1.3 verified public checkpoint
+> **Demonstration only.** Do not connect or enter real patient data. This is not a clinical record, a clinical decision-support tool, a production sharing service, or a claim of privacy or regulatory compliance.
 
-Application [**0589613064742a337e1660c2735cab4ae8c6edb1**](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/0589613064742a337e1660c2735cab4ae8c6edb1), deployed through [Pages workflow 52039384468](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52039384468): **50 tests passed, 0 failed**, build and deployment succeeded. Both public entries and all 20 runtime files anonymously matched this source byte-for-byte. Later documentation-only changes preserve that runtime.
+## Launch and try it
 
-A compact **Switch patient** action is visible in the top bar while a live record is connected or retrieving. The existing **Connection → Disconnect** control remains. Either clears this app’s patient, retrieved categories, selections, packet, search/filter, expanded results and open details, then returns to **Connection**. Click **Connect to sandbox** to authorize another synthetic patient when the official sandbox offers its picker.
+No installation or GitHub account is required for the hosted app.
 
-Disconnect is local: it does not revoke a token or sign out of the sandbox identity service. PatientShare does not add logout URLs or change its client ID, issuer, scopes, PKCE or callback. Abandoned FHIR work is cancelled and drained before another authorization; late SDK completion cannot restore the old record or leave its owned session state behind.
+### SMART sandbox (requirements 1–5)
 
-Local checks passed the static build, labelled controlled-session disconnect/focus and sample packet checks, and desktop/narrow layout checks. The 18 new session regressions reproduce 14 failures in the pinned v0.1.2 baseline. These controlled checks do not claim a live cancellation or 401 race.
+1. Open [PatientShare](https://phemmyhorke.github.io/patientshare-smart-on-fhir/) and click **Connect a sandbox record**.
+2. On the official SMART Health IT sandbox's **Patient Login** screen, select the exact synthetic patient **Mr. Bret Abdul Hayes**, then click **Login**. If an existing sandbox session takes you directly to consent, proceed with the synthetic patient offered by the sandbox.
+3. Review the six requested permissions and click **Approve**. The browser returns to [the app callback](https://phemmyhorke.github.io/patientshare-smart-on-fhir/index.html). Confirm **Synthetic data · Connected**.
+4. On **Overview**, inspect the patient and four record categories; open **Connection** to see the SMART settings, granted scopes and retrieval status.
+5. **First action:** open **Health record → Results & vitals**, search for **Body Weight**, expand other results if present, and open an older observation. Select that individual record using **Include in packet**. In the verified session, the older October 10, 2017 result was 91 kg.
+6. Open **Review packet** and confirm the chosen observation is the only selected record. The patient-details option is off by default. Use **Download text copy** or **Print or save as PDF** for local output.
+7. Use **Switch patient** (top bar) or **Connection → Disconnect** to clear the current review. From Connection, click **Connect to sandbox** to start another authorization.
 
-The public v0.1.3 test used **Mr. Bret Abdul Hayes** through the official login/consent flow: 48 medication orders, no allergies returned, 43 conditions and 173 observations. After filtering/searching Body Weight, selecting the older **October 10, 2017 — 91 kg** result and checking patient details, the actual top-bar **Switch patient** returned to **Connection** with **Not connected** and removed Bret’s record and packet. It did not automatically authorize another patient.
+Sandbox fixtures and screens can change. If a category contains no returned records, inspect that state rather than treating it as proof of a clinical negative.
 
-A normal **Connect to sandbox → Patient Login → Aarav HTMA-Demo → Login → consent → Approve** returned to the clean callback with distinct Aarav demographics and no records returned in all four categories. Health record showed **All records**, blank search and zero selected; the packet showed **No records selected**, with no Bret record. No identity-checkbox state is claimed for that empty packet because the control is absent. **Refresh records** retained only Aarav and the empty categories; Switch patient remained available during loading. Browser reload restored Aarav’s connected display without another launch or prior Bret data.
+### Quick interface preview (fictional sample)
 
-The existing **Connection → Disconnect** also cleared Aarav’s session display and review state. Browser reload then returned to the unconnected landing page with no prior patient or packet. In a separate fresh tab, **Alex Bennett — Fictional sample** showed ten authored records (2 medications, 2 allergies, 2 conditions, 4 observations), no Switch patient control, and one deliberately selected lisinopril record with patient details unchecked. Connection labelled it sample mode with no authorization performed; reload returned to landing without the sample or packet. No completed native PDF, fresh public mobile result, forced sandbox picker, upstream logout or live cancellation/401 race is claimed.
+From the landing page, choose **Explore a fictional sample**. Open **Medications**, select **Lisinopril 10 mg tablet**, then open **Review packet**. You should see one selected record, not the entire chart. The fictional Alex Bennett example contains ten authored records. It demonstrates the interface independently of the sandbox; it does **not** demonstrate authorization or live FHIR retrieval.
 
-The following v0.1.2 sections retain their verified historical checkpoint.
+## Requirement 1: Working app and clear purpose
 
-## v0.1.2 verified public checkpoint
+PatientShare is designed for a patient preparing to review records for a discussion or appointment. Instead of presenting raw FHIR JSON, the app organizes medications, allergies, conditions and results into a readable review workspace. A user can locate a particular record, inspect its date and source details, and select only what is relevant to a local summary.
 
-Application code: [approved commit 2d208dd4708df88ebc112b2971220f291b4681e3](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/2d208dd4708df88ebc112b2971220f291b4681e3). Verified deployed source: [commit f0f3438ca3896712df38243a35f403f6d5dcf3af](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/f0f3438ca3896712df38243a35f403f6d5dcf3af), through [Pages workflow 52028037159](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52028037159): **32 tests passed, 0 failed**, build and deployment succeeded. This documentation update changes no runtime files. Both public entries and all 20 deployed files anonymously matched the approved review ZIP.
+The four principal views are:
 
-- Fresh public **Connect → Patient Login → Mr. Adolfo Marquardt → Login → six-permission consent → Approve → clean final index.html** completed. Connection reported access token/patient context, patient-standalone public client, S256 PKCE and all six requested grants; no credential values or storage were inspected.
-- Actual outcomes: **7 medication orders, 1 allergy, 7 conditions, 106 observations**. Displaying 106 observations exercises the requested 100-record page boundary; network payloads were not inspected. Counts can change.
-- Body Weight showed its latest result on **June 9, 2020**, a visible flat trend line and **Show 9 other results**. Expanded oldest **April 19, 2011** displayed **77.2 kg** while **Value as recorded** retained **77.21813179534287 kg**. Only that older record was selected.
-- Its one-item packet kept the patient header off. The inspected **766-byte text copy** contained exactly the selected older record and readable/exact values; no latest-2020/other clinical records, patient-name header or authorization material.
-- Desktop client/document widths both measured **1348px**; Escape restored the Body Weight trigger's 3px focus outline. Public 390px rendering and a completed native PDF save were **not verified**. Separate local 390px review and controlled print-lifecycle probes passed; neither proves a completed PDF.
+| View | Purpose |
+|---|---|
+| Overview | Patient context and category-level record counts/retrieval states |
+| Health record | Search/filter records, inspect details and expand grouped result history |
+| Review packet | Deliberate record selection, optional patient header, local text/print output |
+| Connection | SMART configuration, authorization context, grants, retrieval status and disconnect |
 
-The supplied 28 tests plus four safety regressions total 32. Part 1 adds the exact-base paging allowance, precise source details, safe grouping/trends, **Print or save as PDF** and **Download text copy**. Doses/reference ranges are never rounded; config/auth settings and dependencies are unchanged. Part 2 is deferred. Earlier local callback/export-capture limits are historical, separate from this successful public SMART/text checkpoint.
+The official SMART JS client library handles discovery, authorization, token exchange and FHIR transport. PatientShare adds its own responsive interface, five-resource normalization, explicit missing/retrieval states, grouped observations with source precision, per-record selection, local review packet and patient-switch cleanup. It is not an unchanged starter application. AI tools and libraries assisted development, review and documentation; the submitted demonstration explains the application and its implementation.
 
-## v0.1.1 public verification history
+## Requirement 2: FHIR data retrieval and use
 
-- Deployed application checkpoint: v0.1.1, public source commit [`918e49c98c8b712e6af5b657d17a127dce9ecf41`](https://github.com/phemmyhorke/patientshare-smart-on-fhir/commit/918e49c98c8b712e6af5b657d17a127dce9ecf41). The application files retain the earlier v0.1.1 baseline; the public snapshot adds licensing, documentation and the Pages workflow.
-- [Pages workflow 52019278232](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52019278232) passed clean installation, all 20 tests (20 passed, 0 failed in [build job 160839578483](https://github.com/phemmyhorke/patientshare-smart-on-fhir/actions/runs/52019278232/job/160839578483)), the static build and deployment. Anonymous checks of both entry points and all published app assets, including four fonts, returned HTTP 200 with bytes matching the approved package.
-- A live launch from the canonical public URL was verified on **December 26, 2026 at approximately 22:30 UTC**: Connect, official sandbox consent, Approve, return to the exact callback, and **SMART sandbox connected**. The callback query was cleared. The sandbox proceeded directly to consent; the reason was not established.
-- The Connection screen showed access token and patient context received, the expected configuration, and all six requested scopes granted. The app retrieved the synthetic Patient **Aarav HTMA-Demo**; MedicationRequest, AllergyIntolerance, Condition and Observation each showed **No records returned** for that session.
-- A second, isolated public launch selected the exact **Patient** dropdown entry **Mr. Bret Abdul Hayes** (distinct from the also-listed **Bret Abdul Hayes**), then **Login → consent → Approve**. It returned to the clean final callback with a connected session and six matching grants. The app showed **48 medication orders**, **43 conditions**, **No records returned** for allergies and **Could not retrieve** for observations; no cause or populated-observation claim is made. A hydrochlorothiazide 25 mg order was inspected, selected as the only packet item with the patient header off, and downloaded. The 727-byte text summary was inspected: it contained exactly the selected order, omitted the patient header by choice and contained no authorization material.
-- Public desktop and 390×844 mobile views were inspected without observed horizontal overflow. Keyboard focus on Refresh records showed the visible 3px outline. Earlier local sample checks covered details, selection/export and 390px/320px layouts.
-- The fictional sample is explicitly labelled. Its ten authored records support a separate interface/packet demonstration; they do not establish SMART authorization or live clinical retrieval.
-- No access-token values, authorization codes or session-storage contents were inspected or copied while collecting this checkpoint. License: Apache-2.0 for PatientShare code; third-party licenses remain in place.
+The application retrieves **FHIR R4** data through the authorized SMART client. The patient identifier comes from the SMART launch context. Requests are relative to the configured FHIR issuer.
 
-## Reviewer starting URL
+| FHIR request | What PatientShare presents |
+|---|---|
+| `GET Patient/{id}` | Patient name, birth date and administrative gender |
+| `GET MedicationRequest?patient={id}&_count=100` | Medication order, recorded instructions, status, intent, dates, prescriber and notes |
+| `GET AllergyIntolerance?patient={id}&_count=100` | Allergy, manifestations, clinical/verification status, criticality, dates and notes |
+| `GET Condition?patient={id}&_count=100` | Condition, source statuses, onset, recorded date and notes |
+| `GET Observation?patient={id}&_count=100` | Results/vitals, values, units, components, reference ranges, interpretation, status and dates |
 
-Public Pages entry: **https://phemmyhorke.github.io/patientshare-smart-on-fhir/**
+The verified v0.1.3 public session returned **48 medication orders, 43 conditions, 173 observations and no allergy records** for Mr. Bret Abdul Hayes. Earlier v0.1.2 verification returned one allergy record for Mr. Adolfo Marquardt, alongside medication, condition and observation records. These are observed synthetic results, not fixed fixtures or real clinical findings.
 
-Exact callback: **https://phemmyhorke.github.io/patientshare-smart-on-fhir/index.html**
+Each search must return a FHIR R4 searchset Bundle. The app checks the resource type and patient reference, excludes included resources, deduplicates identifiers, and follows pagination only within the configured issuer's origin and FHIR path. It limits each category to five pages of up to 100 requested entries, displays a partial-result notice if the cap is reached, and times out requests after 20 seconds. Categories retrieve independently.
 
-Public source: **https://github.com/phemmyhorke/patientshare-smart-on-fhir**
+Implementation: [dist/connection.js](dist/connection.js) · [dist/model.js](dist/model.js)
 
-Both public entries and all 20 v0.1.2 files were verified anonymously against the approved snapshot; source remains public. The actual SMART checkpoint is recorded above. Use the trailing-slash entry or explicit `index.html`. The app computes its callback from the actual origin and retains the repository prefix. The official synthetic sandbox accepts this public client without a client secret or production registration.
+## Requirement 3: SMART workflow and settings
 
-## Clinical typography update (v0.1.1)
-
-IBM Plex Sans is served locally with four licensed weights and dependable system sans-serif fallbacks. Clinical descriptions use 16px text, record titles 17px, detail labels/values 15px, and routine statuses, dates, navigation labels and technical values at least 14px. Heading tracking is restrained; numeric fields use tabular numerals. Mobile layouts preserve these readable sizes. See [the typography verification record](docs/TYPOGRAPHY.md) for measured desktop/mobile and keyboard checks.
-
-The typography update preserved the app's SMART configuration and review behavior. Its original checks used fictional sample data. The later public-origin verification is described above and in [the verification record](docs/VERIFICATION.md).
-
-## Run locally
-
-Prerequisites: Node.js 18 or later, npm, Python 3, and a modern browser with JavaScript and tab session storage enabled. Internet access is needed for SMART discovery, authorization, and FHIR retrieval. IBM Plex Sans is served locally; the interface does not contact a font CDN.
-
-From the project directory:
-
-~~~sh
-npm ci --ignore-scripts
-npm test
-npm run build
-python3 -m http.server 5173 --directory dist
-~~~
-
-Open **http://localhost:5173/**. The exact callback for this origin is **http://localhost:5173/index.html**. Use the HTTP server; opening the HTML through a file URL is unsupported.
-
-The static source is in `dist/`; the build copies the pinned SMART client and its license into `dist/vendor/` and the pinned IBM Plex Sans fonts and OFL license into `dist/fonts/`. There is no framework compilation step or application backend.
-
-## Launch the SMART sandbox flow (v0.1.2)
-
-These steps reproduce the observed v0.1.2 flow. Sandbox data and session screens can change.
-
-1. Open **https://phemmyhorke.github.io/patientshare-smart-on-fhir/**. No GitHub account is required.
-2. Click **Connect a sandbox record**; use the actual connection for a SMART demonstration, not the fictional sample.
-3. On **Patient Login**, choose exact **Mr. Adolfo Marquardt** from **Patient**, then **Login**. If consent appears directly, describe that observed behavior without inventing its cause.
-4. Review six narrow permissions and **Approve**. Return to clean **https://phemmyhorke.github.io/patientshare-smart-on-fhir/index.html** and confirm **Synthetic data · Connected**.
-5. Open **Connection**. The checkpoint retrieved Patient and all categories: 7 medications, 1 allergy, 7 conditions and 106 observations. Report current outcomes honestly; empty searches do not prove absent clinical history.
-6. In **Health record → Results & vitals**, find **Body Weight**, **Show 9 other results** if still available, and open **April 19, 2011**. Compare the readable value with **Value as recorded**, then select that individual older record.
-7. Open **Review packet**, confirm one selected record/header off, then **Download text copy**. The inspected file contained exactly that older record. **Print or save as PDF** invokes browser printing; a completed native PDF was not captured in verification.
-8. **Disconnect** clears page records/selections and the app's SDK state; it does not revoke the sandbox token or sign out upstream.
-
-For a separate deterministic example, Disconnect and **Explore a fictional sample**. Its ten authored records/banner remain labelled; this mode performs no SMART authorization or sandbox retrieval.
-
-## Actual SMART configuration
-
-Configuration: [dist/config.js](dist/config.js). Authorization/callback handling: [dist/app.js](dist/app.js). Authorized retrieval and safeguards: [dist/connection.js](dist/connection.js).
-
-| Setting | Actual value or behavior |
+| Setting | Submitted application configuration |
 |---|---|
 | Launch type | Patient-facing standalone launch; public browser client |
 | FHIR version | R4 |
-| SDK | Official `fhirclient` package, pinned to `3.0.2`; locally served bundle |
+| Issuer (FHIR base URL) | `https://launch.smarthealthit.org/v/r4/sim/WzMsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMl0/fhir` |
 | Client ID | `patientshare` |
-| Client secret | None; this is a public client |
-| Issuer / FHIR base URL | `https://launch.smarthealthit.org/v/r4/sim/WzMsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMl0/fhir` |
-| Redirect URI | `new URL('index.html', location.href).href`; public callback `https://phemmyhorke.github.io/patientshare-smart-on-fhir/index.html`; local callback `http://localhost:5173/index.html` |
-| PKCE | `pkceMode: 'required'`; public Connection screen showed authorization code with S256 PKCE at the verified checkpoint |
+| Client secret | None (public client) |
+| Public redirect URI | `https://phemmyhorke.github.io/patientshare-smart-on-fhir/index.html` |
+| Local redirect URI | `http://localhost:5173/index.html` |
+| SMART library | Official `fhirclient` 3.0.2, pinned and served locally |
+| Authorization | OAuth 2.0 authorization code flow, required PKCE (S256 observed) |
 | Refresh/offline access | No offline scope requested; retrieval disables refresh-token use |
 
-The issuer is an official SMART Health IT launcher simulation configured for patient standalone launch with patient login and consent retained. The official test sandbox accepts the public client ID without dynamic client registration. This does not establish a production client registration. For another server, register the actual client ID and exact callback URL and assess its supported launch and scope configuration before changing the app.
+**Requested scopes**
 
-Requested scopes:
-
-~~~text
+```text
 launch/patient
 patient/Patient.read
 patient/MedicationRequest.read
 patient/AllergyIntolerance.read
 patient/Condition.read
 patient/Observation.read
-~~~
+```
 
-`launch/patient` requests patient context. Each resource-specific `.read` scope requests read/search access to that resource for the authorized patient. The application requests no write, identity, wildcard, or offline scopes. The server may grant fewer or different scopes. The Connection screen shows the returned scope list; categories missing a returned read/search grant are marked unavailable. An explicitly absent Patient read grant stops demographic retrieval. If the server omits the list, individual request outcomes remain authoritative.
+The first scope requests patient context; the other five request narrowly scoped read/search access to the corresponding resource. No writes, wildcard scopes, identity scopes or offline access are requested. The Connection view reports actual returned grants; a missing explicit category-read grant prevents retrieval of that category.
 
-### Authorization sequence
+**How the flow works**
 
-1. `connect()` clears the prior app session and calls `FHIR.oauth2.authorize({ clientId, iss, redirectUri, scope, pkceMode: 'required' })`.
-2. The SMART client discovers the issuer’s `.well-known/smart-configuration`, constructs the authorization request, manages OAuth state and PKCE, and redirects to the sandbox authorization server.
-3. On the callback, `FHIR.oauth2.ready()` handles the response and the SDK’s authorization-code/access-token exchange.
-4. Before retrieving records, `assertAuthorized()` requires the expected issuer, an access token, a valid patient ID, and a non-expired session when an expiry is supplied.
-5. The app reads that Patient, checks its ID, and retrieves the four categories independently through the authorized SMART client.
+1. The app clears the prior review context and calls `FHIR.oauth2.authorize()` with the configured client ID, issuer, callback, scopes and `pkceMode: 'required'`.
+2. The SDK discovers the issuer's SMART configuration, constructs the authorization request, handles OAuth state and PKCE, and redirects the browser for login/consent.
+3. On return, `FHIR.oauth2.ready()` handles the response and the SDK exchanges the authorization code for the access token.
+4. `assertAuthorized()` checks the expected issuer, access token, valid patient ID and expiry when supplied.
+5. The app reads the authorized Patient, confirms the returned ID, then retrieves the four clinical categories through the authorized client.
 
-The sandbox simulates identity and also permits open data access. PatientShare still requires an access token and patient context before its live retrieval path. A successful sandbox demonstration illustrates the protocol; it does not demonstrate production access enforcement. No open-server fallback is represented as authenticated.
+The redirect URI is computed relative to the app's actual origin/path, preserving the GitHub Pages repository prefix. The SMART Health IT test launcher accepts this public client ID without a production registration or secret. The simulator also permits open access to synthetic data; PatientShare's live path still requires token and patient context. The sandbox demonstration establishes the observed SMART flow, not production enforcement.
 
-## FHIR requests and use
+Implementation: [dist/config.js](dist/config.js) · [dist/app.js](dist/app.js) · [dist/connection.js](dist/connection.js)
 
-All paths below are relative to the configured issuer; `{id}` comes from the authorized patient context.
+## Requirement 4: Accurate and understandable information
 
-| Request | Displayed information |
+PatientShare shows recorded values, units, dates, statuses and available source detail. Related observations are grouped into a dated history; a user can inspect and select a specific older result rather than automatically including the latest or all results. The app preserves source precision, including exact recorded values in details where the display is rounded. Doses and reference ranges are not rounded.
+
+| Source or retrieval situation | Display behavior |
 |---|---|
-| `GET Patient/{id}` | Name, birth date, administrative gender |
-| `GET MedicationRequest?patient={id}&_count=100` | Medication order, recorded instructions, status, intent, dates, prescriber, notes |
-| `GET AllergyIntolerance?patient={id}&_count=100` | Allergy, manifestations, clinical/verification status, criticality, dates, notes |
-| `GET Condition?patient={id}&_count=100` | Condition, source statuses, onset, recorded date, notes |
-| `GET Observation?patient={id}&_count=100` | Results/vitals, units, components, source ranges/interpretation, status, dates, notes |
+| Missing field | **Not recorded**, or explicit source absent-value reason |
+| Successful search returning no accepted record | **No records returned** |
+| Missing scope, HTTP 401/403 or unsupported endpoint | **Unavailable**, with an explanation |
+| Network/server failure, timeout or invalid response | **Could not retrieve**, with category retry when connected |
+| Failed Patient/session validation | No usable patient record displayed; reconnect offered |
+| Pagination cap reached | Partial-result notice; no claim of completeness |
 
-Search results must be R4 searchset Bundles. Only the requested resource type with a matching patient reference is displayed; included resources are excluded and IDs are deduplicated. Pagination is restricted to the configured issuer’s origin and FHIR path. Each category is limited to five pages of up to 100 requested entries; a visible notice identifies a partial result. Requests time out after 20 seconds. One failed category does not hide successful categories.
+A MedicationRequest is an order, not proof that the patient currently takes the drug. A missing allergy record is not proof of no allergy. Source ranges and interpretations are shown as recorded, not generated as diagnoses. Partial dates retain source precision, unknown references are not assigned invented names, and conflicting clinical information is not reconciled or interpreted by the app.
 
-## Missing data, failures, and limitations
+## Requirement 5: Responsible development
 
-| Situation | Behavior |
+- Use only synthetic sandbox and clearly labelled fictional data. The app is read-only; it never writes to the FHIR server.
+- Live retrieval requires a valid patient context and token. The SMART SDK keeps authorization state in tab-scoped session storage; patient records and review selections are held in page memory.
+- **Switch patient** and **Disconnect** clear the local review and owned SMART session state, cancel outstanding retrieval and prevent late responses from restoring a retired patient context.
+- Disconnect does not revoke a token upstream or sign out of the sandbox identity provider. The app does not contain secrets, analytics, advertising or a server-side patient-record store.
+- The local review packet includes only deliberately selected supported fields. The patient header is optional and off by default; omitting it is not de-identification. Exports are unencrypted text or browser print output. Downloaded or printed copies remain outside app control.
+- Do not publish credentials, access tokens, authorization codes, state values, or real patient information in screenshots or exports. Hosting, sandbox and printing systems have their own data paths.
+
+The public v0.1.3 verification observed a transition from Bret to a different synthetic patient, **Aarav HTMA-Demo**, after switching and re-authorizing. The new review contained no prior patient records or selections. The controlled tests also cover late responses and cleanup ordering; they are not claims of observed live security races. Detailed findings and limitations are preserved in [the verification record](docs/VERIFICATION.md).
+
+## Requirement 6: Not applicable
+
+The selected-record summary is a local review aid, not a validated **Kill the Clipboard** implementation. This version does not provide hosted sharing, SMART Health Links, IPS, QR sharing, encryption or withdrawal of access to previously exported copies.
+
+## Run locally and inspect the code
+
+Prerequisites: Node.js 18+, npm, Python 3 and a modern browser with JavaScript and tab session storage enabled. Internet access is required for the live SMART flow.
+
+```sh
+git clone https://github.com/phemmyhorke/patientshare-smart-on-fhir.git
+cd patientshare-smart-on-fhir
+npm ci --ignore-scripts
+npm test
+npm run build
+python3 -m http.server 5173 --directory dist
+```
+
+On Windows, use `py -3 -m http.server 5173 --directory dist` if Python is installed through the Windows launcher. Open [http://localhost:5173/](http://localhost:5173/). Do not open the HTML as a file URL. The build copies pinned SMART JS and IBM Plex Sans assets/licenses into the static app; no application backend or framework compilation is needed.
+
+| Source | Responsibility |
 |---|---|
-| Missing field | **Not recorded**, or an explicit source absent-value reason |
-| Successful search with no accepted records | **No records returned**; absence is not a clinical negative |
-| Missing returned scope, HTTP 401/403, unsupported resource endpoint | **Unavailable**, with a safe explanation |
-| Network/server failure, timeout, or invalid search response | **Could not retrieve**, with category retry when connected |
-| Failed Patient/session validation | No usable patient record is shown; reconnect is offered |
-| Five-page cap reached | Partial-result notice; the app does not claim completeness |
+| [dist/app.js](dist/app.js) | Views, SMART entry/callback, session lifecycle, selection and export |
+| [dist/config.js](dist/config.js) | Issuer, client ID, scopes, categories and page limits |
+| [dist/connection.js](dist/connection.js) | Authorized client validation and retrieval |
+| [dist/model.js](dist/model.js) | Source-to-display transformations |
+| [dist/sample.js](dist/sample.js) | Labelled fictional sample |
+| [dist/style.css](dist/style.css) | Responsive layout, typography, keyboard focus and print presentation |
+| [tests/](tests/) | Automated regression/behavior tests |
 
-MedicationRequest is an order, not confirmation of current use or adherence. Recorded status and reference ranges are shown as source information. Unknown referenced medication/prescriber names remain references rather than fabricated labels. Dates preserve partial source precision and calendar day. PatientShare does not reconcile conflicting records, infer diagnoses, interpret results, resolve every FHIR reference, or display the full FHIR record.
+## Verification and limitations
 
-The review summary contains only selected records and supported displayed fields. It is an unencrypted local text file or browser printout, not a complete clinical document. The patient header is off by default; omitting it does not de-identify free text or notes. No provider delivery, hosted sharing, encryption, QR code, revocation, SMART Health Link, or IPS is implemented.
+**50 automated tests passed, 0 failed** in the submitted v0.1.3 application checkpoint. Tests cover normalization, missing fields, precision, deliberate selection, issuer/token/patient/scope checks, patient filtering, bounded paging, timeout/failure handling, session reset and stale responses. Eighteen session regressions were added for v0.1.3; fourteen failed against the pinned prior baseline. The public SMART run separately verified real synthetic retrieval and two-patient switching.
 
-## Data handling and responsible development
+- [Detailed verification history](docs/VERIFICATION.md): observed v0.1.3, v0.1.2 and v0.1.1 results, tests, source and deployment evidence.
+- [Typography verification](docs/TYPOGRAPHY.md): earlier design and readability work.
+- [Demo rehearsal guide](docs/DEMO-REHEARSAL.md): implementation walkthrough.
+- [Original pre-revision README](https://github.com/phemmyhorke/patientshare-smart-on-fhir/blob/5479efca934b77a953b1141853864ceb4f1692bb/README.md): complete historical documentation.
 
-- Use synthetic sandbox or authored fictional sample data only. Do not enter or connect real patient information.
-- Retrieved records and packet selections live in page memory. The SMART SDK stores authorization state, including its token, in tab-scoped `sessionStorage`. Do not inspect, copy, record, export, or commit that storage.
-- Disconnect clears the app’s current SDK state and page data. It does not revoke a token upstream or delete downloaded/printed summaries.
-- The app has no analytics, advertising, server-side record store, or secrets in its public configuration. Hosting, sandbox infrastructure, and chosen printers have their own data paths and logs.
-- Do not include authorization URLs with codes/state, storage contents, token responses, passwords, or browser network payloads in screenshots, repositories, exports, or the demonstration video.
-- AI tools assisted development, review, and documentation. Femi must personally understand, verify, and explain the submitted code and actual behavior. HL7 permits AI tools, libraries, and starter code; this statement does not imply that AI disclosure is a separate credential requirement.
+A completed native PDF save, a fresh public v0.1.3 mobile viewport test, and live cancellation/401 race behavior were not verified. Earlier historical and controlled tests are separately labelled. This repository documents the submitted application; the credential decision remains with HL7.
 
-## Credential requirement mapping (v0.1.3 evidence)
+## References and license
 
-| Requirement | Evidence in this project | Status |
-|---|---|---|
-| 1. Working app and clear purpose | Patient review workspace, source details, grouped results, deliberate packet selection and Switch patient; library baseline/additions explained above | Implemented; public app, live selection and patient switching verified. Femi's recorded explanation is still required |
-| 2. FHIR data retrieval and use | Patient plus four patient-scoped clinical searches and bounded pagination | Live v0.1.3 Patient, medication orders, conditions and observations retrieved; allergies returned empty. Positive allergy retrieval is documented in v0.1.2 history |
-| 3. SMART workflow and settings | Official SDK, actual authorize/ready path, required PKCE, token/patient checks and six narrow requested scopes | Actual public authorization and patient context verified; Femi must show code and explain all seven mandatory SMART rows in his own words |
-| 4. Accurate and understandable information | Source values/statuses, Not recorded, distinct empty/unavailable/failed states and historical/partial-record limitations | Live empty categories, missing source details and selected-record review verified; other failure and timing cases are controlled tests |
-| 5. Responsible development | Synthetic-only boundary, limited reads, local state cleanup, no public secrets, documented limits | Implemented/documented and 50 tests passed; recording and final submitted materials must still be checked |
+[HL7 credential requirements](https://confluence.hl7.org/spaces/HBC2C/pages/513541787/Week+12-13+Fall+2026+Credential+Requirements) · [HL7 README example](https://confluence.hl7.org/spaces/HBC2C/pages/515411650/An+Example+of+a+Stalwart+README+Submission) · [SMART JS client documentation](https://docs.smarthealthit.org/client-js/) · [SMART Health IT launcher](https://launch.smarthealthit.org/) · [FHIR R4](https://hl7.org/fhir/R4/)
 
-**Requirement 6: Not applicable.** The local review summary is not a validated Kill the Clipboard sharing implementation. No SMART Health Link or IPS claim is made.
-
-These are development status statements, not a claim that the credential requirements are already satisfied. The final recording must itself show and explain requirements 1–5; this README supports it.
-
-## Verification and source guide
-
-The v0.1.3 source passes 50 Node tests; earlier v0.1.2 and v0.1.1 checkpoints ran 32 and 20. These cover normalization, source precision and absence, deliberate selection, issuer/token/patient and scope guards, patient filtering, pagination, timeout and retrieval states, plus session reset, stale SDK/FHIR responses, request cancellation and cleanup ordering. Controlled responses verify those cases; they do not replace the observed external SMART exchange.
-
-The public source/deployment checkpoint, browser observations and remaining checks are recorded in [docs/VERIFICATION.md](docs/VERIFICATION.md). The latest public checkpoint covers v0.1.3; earlier v0.1.2 and v0.1.1 results remain labelled history. Public mobile/PDF and unobserved denial/expiry/partial-result scenarios must not be presented as verified. Reproduce the launch before recording, use the final source version, and describe unobserved denied-consent, expiry and partial-result scenarios as unverified or controlled tests rather than live results.
-
-| File | Responsibility |
-|---|---|
-| `dist/app.js` | Interface, authorization entry/callback, session lifecycle, selection/export |
-| `dist/config.js` | Issuer, client ID, scopes, categories, page cap |
-| `dist/connection.js` | Authorized client checks and FHIR retrieval |
-| `dist/model.js` | Safe source-to-display transformations |
-| `dist/sample.js` | Authored fictional sample, separate from live retrieval |
-| `dist/style.css` | Responsive layout, focus, print presentation |
-| `tests/` | Unit checks |
-| `docs/DEMO-REHEARSAL.md` | Current 7:20 rehearsal cues with pinned runtime code |
-| `docs/VERIFICATION.md` | Verified source/deployment checkpoint, observed results and remaining checks |
-
-## Submission preparation
-
-The official deadline is **Sunday, December 27, 2026, 11:59 p.m. Eastern / 10:59 p.m. Central**. Required items are a working deployed application URL, accessible source repository matching the recording, a reproducible README, and an accessible YouTube demonstration. Aim for 6–8 minutes; the entire video must not exceed 10:00. Femi narrates and explains the actual app and code; camera is optional.
-
-The v0.1.3 runtime is deployed, with public SMART retrieval, deliberate older-result selection and two-patient switching verified above. The inspected text-download result belongs to v0.1.2 history; it is not a new v0.1.3 download claim. This does not establish credential completion. Femi's narrated video, accessible YouTube link, unaided reviewer reproduction and explicit credential submission remain outstanding; no assignment has been submitted.
-
-References: [Official credential requirements](https://confluence.hl7.org/spaces/HBC2C/pages/513541787/Week+12-13+Fall+2026+Credential+Requirements), [SMART JS client documentation](https://docs.smarthealthit.org/client-js/), [SMART Health IT launcher](https://launch.smarthealthit.org/), [official SDK source](https://github.com/smart-on-fhir/client-js).
+PatientShare code is licensed under Apache-2.0. Third-party library and font licenses remain in place. This application is separate from Femi Oke's consent-aware FHIR research prototype.
